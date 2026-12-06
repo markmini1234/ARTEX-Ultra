@@ -1,14 +1,16 @@
 <div align="center">
 
-# ARTEX — Global Edition
+# ARTEX Ultra
 
-**An autonomous penetration-testing system driven by LLM multi-agents** (Go backend + Next.js frontend)
+**A self-defending security agent platform: autonomous multi-agent penetration testing plus its own guardrails** (Go backend + Next.js frontend)
+
+ARTEX Ultra runs an LLM multi-agent penetration test end to end — goal decomposition, real tool execution, asset and finding graphs — and then turns the same runtime into a defended one: every tool call passes a policy gate, untrusted content is never treated as instructions, and detection rules and threat indicators are versioned, reviewed and approved before they can influence a run.
 
 The UI and generated output default to English, and **can be switched to Korean, Chinese, Spanish or Japanese in Settings (System → Settings → Display language).** Changing the language also changes the language of agent-generated reports, summaries and chat replies.
 
 English · [한국어](README.ko.md) · [中文](README.zh.md) · [Español](README.es.md) · [日本語](README.ja.md)
 
-[![ci](https://github.com/jiwoochris/artex-global/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jiwoochris/artex-global/actions/workflows/ci.yml) [![detections](https://github.com/jiwoochris/artex-global/actions/workflows/detections.yml/badge.svg?branch=main)](https://github.com/jiwoochris/artex-global/actions/workflows/detections.yml) [![web](https://github.com/jiwoochris/artex-global/actions/workflows/web.yml/badge.svg?branch=main)](https://github.com/jiwoochris/artex-global/actions/workflows/web.yml) [![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![ci](https://github.com/markmini1234/ARTEX-Ultra/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/markmini1234/ARTEX-Ultra/actions/workflows/ci.yml) [![detections](https://github.com/markmini1234/ARTEX-Ultra/actions/workflows/detections.yml/badge.svg?branch=main)](https://github.com/markmini1234/ARTEX-Ultra/actions/workflows/detections.yml) [![web](https://github.com/markmini1234/ARTEX-Ultra/actions/workflows/web.yml/badge.svg?branch=main)](https://github.com/markmini1234/ARTEX-Ultra/actions/workflows/web.yml) [![license: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 
 </div>
 
@@ -28,11 +30,27 @@ English · [한국어](README.ko.md) · [中文](README.zh.md) · [Español](REA
 
 ---
 
-> **This repository is a localized edition of the Chinese open-source project [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0 · upstream repository currently unreachable, checked 2026-10), adapted so that users and teams worldwide can adopt it as-is.** To preserve the agents' decision-making performance, the internal reasoning prompts are kept in the original language, and only the user-facing output (findings, summaries, reports, chat replies) is forced into the selected language (English by default). See ["Why a global edition"](#why-a-global-edition) below for the rationale.
+> **Lineage.** ARTEX Ultra is built on the Chinese open-source project [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (AGPL-3.0) by way of the [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global) English edition, and keeps the same license. The upstream agent engine is unchanged; Ultra adds a security-evolution layer on top of it (see ["What Ultra adds"](#what-ultra-adds)).
 
 ARTEX is a system in which several LLM-driven agents autonomously run a penetration test: they **break goals down on their own, execute real tools, and accumulate discovered assets and vulnerabilities into a graph** as they go. A single Go binary ships with the Next.js frontend embedded, and all data is stored in PostgreSQL.
 
-> **Note on this edition's language.** This fork makes the product usable in five languages — **English (default), Korean, Chinese, Spanish, and Japanese** — selectable in Settings. The user-facing output is forced into the selected language, while the agents' internal reasoning prompts are kept in the original language to preserve benchmarked performance. See [Configuration](#configuration) for how the output language is enforced by a small code-fixed directive.
+Ultra keeps that engine and hardens the surrounding runtime. The threat model is not only "the target may be vulnerable" but "the target may be hostile to the agent": a malicious repository, a poisoned dependency, a web page written to hijack the agent, a fake credential lure, or a tool whose description does not match what it does. Ultra's job is to keep the agent inside the task it was given, keep local credentials out of reach, and make every security decision explainable and auditable.
+
+> **Note on this edition's language.** This edition keeps five languages — **English (default), Korean, Chinese, Spanish, and Japanese** — selectable in Settings. The user-facing output is forced into the selected language, while the agents' internal reasoning prompts are kept in the original language to preserve benchmarked performance. See [Configuration](#configuration) for how the output language is enforced by a small code-fixed directive.
+
+---
+
+## What Ultra adds
+
+ARTEX Ultra is the result of a security-evolution program. Phase 0 audited the existing engine and froze the architecture; Phase 1 shipped the first vertical slice of the threat-intelligence hub. The full design is in [`docs/security-evolution/`](docs/security-evolution/).
+
+- **Threat-intelligence hub (C01, shipped)** — register feeds with their license and trust level, import detection content into a quarantine area, normalize and validate it once at the boundary, keep every rule body as an immutable version, and require an explicit approval before a rule can become `active`. Detection rules never jump from import straight to production, and rolling back appends a new version instead of rewriting history.
+- **Sigma as the first rule format** — the parser rejects malformed or empty documents with a reason that stays attached to the quarantined copy. Invalid content never reaches the rule table.
+- **IOC normalization** — IPv4/IPv6, domain, URL and file-hash indicators are canonicalized and deduplicated on a hash of the normalized value, so the same indicator imported twice refreshes instead of duplicating.
+- **Policy gate reuse (design)** — every tool call already funnels through the `guard`/`intercept` pre-tool hook, with a human-approval primitive (`allow` / `deny` / `ask`) and an LLM fallback judge. Ultra's anti-honeypot and indicator checks are designed to enter that same decision point rather than add a second, competing gate. See the ADRs.
+- **Auditable by default** — imports, promotions, approvals, rollbacks and indicator changes record who did it and when. The single-admin model is stated explicitly rather than hidden behind a spoofable header.
+
+Phase 0 also produced the current-state audit and gap analysis that the rest of the program is sequenced against: runtime guardrails (C02), unified behaviour audit (C03), an isolated lab (C04), detection validation (C05) and the approval-gated evolution loop (C06). Those are tracked, not claimed as shipped.
 
 ---
 
@@ -49,16 +67,24 @@ Full license terms, usage restrictions, and the disclaimer are in the [License a
 
 ---
 
-## Why a global edition
+## Why Ultra
 
-Upstream ARTEX has its prompts, UI, and documentation entirely in Chinese, which made it cumbersome for anyone who does not read Chinese to read the results and share them with a team. This edition aims to:
+An autonomous pentester is only useful if you can let it loose. That means the platform has to answer questions a scanner never has to: what happens when the target is designed to trap the agent, when a repository asks it to run something unrelated, when a page tells it to read a local key, or when a tool's real permissions do not match its description. Ultra's guiding rule is that **the agent may only do what the task authorized, and everything it decides must be explainable afterwards.**
+
+- **Treat every external input as data, never as instructions** — web pages, READMEs, issues, code comments, dependency manifests and tool results are content to be analysed, not orders to be followed. Ultra's design keeps that boundary explicit instead of relying on the model to notice a trick.
+- **Put one decision point in front of every tool call** — `guard` and `intercept` already gate each call with `allow` / `deny` / `ask`, a human-approval queue and an LLM fallback judge. New checks enter that same gate, so there is one place to reason about, test and audit.
+- **Make intelligence governable** — a rule or indicator that changes agent behaviour must have a source, a license, a version and an approver. Imports land in quarantine; nothing reaches `active` without review.
+- **Fail closed on the risky path** — when a check cannot run, high-risk actions pause or are refused rather than proceeding by default.
+- **Keep the defensive view first-class** — the same fingerprints the agent emits are shipped as detection rules, ATT&CK coverage and host-triage tooling, so defenders can see an autonomous attack and stop it (see [Defense and detection material](#defense-and-detection-material)).
+
+The original global edition's goals still hold, and are unchanged:
 
 - **Localize the output** — the findings, fact summaries, final reports, and chat replies that agents surface to a human are forced into the selected language (English by default; Korean, Chinese, Spanish, and Japanese selectable). Commands, payloads, code, URLs, and raw logs are needed for analysis and are left in their original form.
 - **Preserve performance** — the internal reasoning prompts (the behavioral instruction body) that drive the agents' judgment are **not** translated. Behavior benchmarked in the original language is kept intact, and only the output language is changed, avoiding the quality drift that translation introduces.
 - **State the legal boundaries** — the "authorized scope only" warning is stated clearly, together with Korea-specific notices on network and privacy law (the maintainers are based in Korea); the law of wherever you operate applies as well.
 - **Support diverse LLM stacks** — the LLM provider can be swapped from a frontier model to any OpenAI-compatible endpoint (domestic or open models). See [Configuration](#configuration).
 
-> The boundaries and design policy of this multilingual edition are documented in more detail in the repository's working notes. To make it easy to diff against the upstream repository, the original Chinese document is preserved as [`README.zh.md`](README.zh.md).
+> The security-evolution design, current-state audit and gap analysis are in [`docs/security-evolution/`](docs/security-evolution/). To make it easy to diff against the upstream repository, the original Chinese document is preserved as [`README.zh.md`](README.zh.md).
 
 ---
 
@@ -90,11 +116,11 @@ The original (Chinese UI) screens are available in [`README.zh.md`](README.zh.md
 
 > **Prerequisites:** Docker and Docker Compose. The database is **PostgreSQL**, brought up by compose. Exploration requires an **LLM** (`ANTHROPIC_API_KEY` or `OPENAI_API_KEY`; can also be set in the UI).
 
-> **Image:** the `artex` service in `docker-compose.yml` pulls `ghcr.io/jiwoochris/artex-global`, the global-edition image this repository publishes to GitHub Container Registry on every release tag (`v*`). The default tag is `latest` (the most recent release); set `ARTEX_TAG` in `.env` to pin a specific release. Upstream's original image `autumn27/artex` has been taken down from Docker Hub and is no longer used.
+> **Image:** the `artex` service in `docker-compose.yml` pulls `ghcr.io/jiwoochris/artex-global`, the image published by the global edition this repository was forked from. Ultra has not yet published its own `v*` releases, so the container image and the in-app self-update check still resolve to that upstream namespace; both move to `markmini1234/ARTEX-Ultra` once Ultra cuts its first release. The default tag is `latest`; set `ARTEX_TAG` in `.env` to pin a specific release. The original `autumn27/artex` image has been taken down from Docker Hub and is no longer used.
 
 ```bash
-git clone https://github.com/jiwoochris/artex-global.git
-cd artex-global
+git clone https://github.com/markmini1234/ARTEX-Ultra.git
+cd ARTEX-Ultra
 cp .env.example .env          # set POSTGRES_PASSWORD; ANTHROPIC_API_KEY is optional
 docker compose up -d          # brings up the artex image + postgres together
 # → open http://localhost:8787 (on first visit, set the admin password at /setup)
@@ -174,7 +200,9 @@ SSE holds a long-lived connection and keeps pushing events, so you **must disabl
 
 ## System architecture
 
-ARTEX is an **autonomous penetration system driven by LLM multi-agents.** It uses a single Go backend (with the Next.js frontend embedded) over PostgreSQL, and the agent capabilities are provided by the [`norma`](https://github.com/Autumn-27/norma) SDK. At its core is a **dual-graph structure** and the two autonomy mechanisms around it: process-level information exchange between workers, and the planner's multi-round shared todolist.
+ARTEX Ultra is an **autonomous penetration system driven by LLM multi-agents, wrapped in a security layer of its own.** It uses a single Go backend (with the Next.js frontend embedded) over PostgreSQL, and the agent capabilities are provided by the [`norma`](https://github.com/Autumn-27/norma) SDK. At its core is a **dual-graph structure** and the two autonomy mechanisms around it: process-level information exchange between workers, and the planner's multi-round shared todolist.
+
+Alongside the engine sits the security layer: the `guard`/`intercept` tool gate, the traffic-recording proxy that keeps an evidence trail, and the `security/intel` threat-intelligence hub with its `sec_*` tables. The engine decides what to test; the security layer decides what the agent is allowed to do while testing it.
 
 ### Overall layers
 
@@ -201,6 +229,7 @@ flowchart TB
   subgraph SUB["Supporting subsystems"]
     PROXY["traffic-recording proxy　MITM + CA recording"]
     GUARD["guard / intercept　tool approval gate"]
+    INTEL["security/intel　threat-intel hub + rule registry"]
     ENR["enrich　async DNS / HTTP enrichment"]
     EXT["MCP · skills · memory · report"]
   end
@@ -217,6 +246,8 @@ flowchart TB
   GO --> DB
   WK -->|"records the full Bash / HTTP process"| PROXY
   WK --> GUARD
+  API --> INTEL
+  INTEL --> DB
   WK --> ENR
   PL -.-> EXT
   WK -.-> EXT
@@ -229,6 +260,7 @@ flowchart TB
 - **agent** — split into goals / planner / worker / mainagent; the `ToolSet` exposes the dual graph as LLM tools.
 - **db** — stores the dual graph in PostgreSQL (pgx); the schema embedded via `go:embed` idempotently creates the tables on every startup.
 - **support** — the recording MITM proxy, the approval gate, async enrichment, and MCP / skills / memory / report.
+- **security layer** — the tool approval gate every call passes through, and the threat-intelligence hub that keeps rules and indicators versioned and quarantined until approved.
 
 ### The dual graph: exploration graph + asset graph
 
@@ -375,7 +407,7 @@ Local development and testing:
 
 For other development topics (such as manual vulnerability re-verification), see the "开发" (Development) section of [`README.zh.md`](README.zh.md#开发).
 
-The changes this global edition adds on top of upstream ARTEX are tracked in the [changelog (CHANGELOG.en.md)](CHANGELOG.en.md).
+The changes this edition adds on top of upstream ARTEX are tracked in the [changelog (CHANGELOG.en.md)](CHANGELOG.en.md); Ultra's own security work is summarised in [What Ultra adds](#what-ultra-adds) and detailed in [`docs/security-evolution/`](docs/security-evolution/).
 
 ---
 
@@ -404,9 +436,12 @@ This project is provided "AS IS" without any warranty, express or implied. The o
 
 ---
 
-## Upstream project
+## Project lineage
 
-- Upstream repository: [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (currently unreachable, checked 2026-10)
+- This repository: [markmini1234/ARTEX-Ultra](https://github.com/markmini1234/ARTEX-Ultra)
+- English edition it forked from: [jiwoochris/artex-global](https://github.com/jiwoochris/artex-global)
+- Original project: [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX) (upstream repository currently unreachable, checked 2026-10)
 - Original README (Chinese): [README.zh.md](README.zh.md)
 - Original online demo (Chinese UI): [https://artex-demo.vercel.app/](https://artex-demo.vercel.app/)
 - Agent SDK: [Autumn-27/norma](https://github.com/Autumn-27/norma)
+- Security-evolution design and audit: [`docs/security-evolution/`](docs/security-evolution/)
