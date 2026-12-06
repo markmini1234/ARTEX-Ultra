@@ -3867,7 +3867,8 @@
       "imports": "Imports",
       "rules": "Rules",
       "indicators": "Indicators",
-      "runtime": "Runtime guard"
+      "runtime": "Runtime guard",
+      "timeline": "Behaviour timeline"
     },
     "sources": {
       "name": "Name",
@@ -3950,6 +3951,21 @@
       "time": "Time",
       "empty": "No decisions recorded yet.",
       "saved": "Runtime policy saved."
+    },
+    "timeline": {
+      "title": "Behaviour events",
+      "chainOk": "chain verified · {count} events",
+      "chainBroken": "chain broken at id {id}",
+      "collector": "{written} recorded · {dropped} dropped",
+      "exportJsonl": "Export JSONL",
+      "exportCsv": "Export CSV",
+      "time": "Time",
+      "severity": "Severity",
+      "event": "Event",
+      "tool": "Tool",
+      "trace": "Trace",
+      "task": "Task",
+      "empty": "No events recorded yet."
     }
   },
   "tabs": {

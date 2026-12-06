@@ -3867,7 +3867,8 @@
       "imports": "インポート",
       "rules": "ルール",
       "indicators": "IOC",
-      "runtime": "実行時ガード"
+      "runtime": "実行時ガード",
+      "timeline": "行動タイムライン"
     },
     "sources": {
       "name": "名前",
@@ -3950,6 +3951,21 @@
       "time": "日時",
       "empty": "記録された判定はまだありません。",
       "saved": "実行ポリシーを保存しました。"
+    },
+    "timeline": {
+      "title": "行動イベント",
+      "chainOk": "ハッシュチェーン検証済み · {count} 件",
+      "chainBroken": "チェーン破損 · id {id}",
+      "collector": "記録 {written} 件 · 破棄 {dropped} 件",
+      "exportJsonl": "JSONL 書き出し",
+      "exportCsv": "CSV 書き出し",
+      "time": "日時",
+      "severity": "深刻度",
+      "event": "イベント",
+      "tool": "ツール",
+      "trace": "トレース",
+      "task": "タスク",
+      "empty": "記録されたイベントはありません。"
     }
   },
   "tabs": {

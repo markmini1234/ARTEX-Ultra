@@ -3867,7 +3867,8 @@
       "imports": "导入",
       "rules": "规则",
       "indicators": "IOC",
-      "runtime": "运行时防护"
+      "runtime": "运行时防护",
+      "timeline": "行为时间线"
     },
     "sources": {
       "name": "名称",
@@ -3950,6 +3951,21 @@
       "time": "时间",
       "empty": "暂无决策记录。",
       "saved": "运行策略已保存。"
+    },
+    "timeline": {
+      "title": "行为事件",
+      "chainOk": "哈希链校验通过 · {count} 条",
+      "chainBroken": "哈希链在 id {id} 处断裂",
+      "collector": "已记录 {written} 条 · 丢弃 {dropped} 条",
+      "exportJsonl": "导出 JSONL",
+      "exportCsv": "导出 CSV",
+      "time": "时间",
+      "severity": "严重度",
+      "event": "事件",
+      "tool": "工具",
+      "trace": "Trace",
+      "task": "任务",
+      "empty": "暂无事件记录。"
     }
   },
   "tabs": {

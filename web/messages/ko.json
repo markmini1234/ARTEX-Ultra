@@ -3867,7 +3867,8 @@
       "imports": "가져오기",
       "rules": "규칙",
       "indicators": "IOC",
-      "runtime": "런타임 보호"
+      "runtime": "런타임 보호",
+      "timeline": "행위 타임라인"
     },
     "sources": {
       "name": "이름",
@@ -3950,6 +3951,21 @@
       "time": "시각",
       "empty": "아직 기록된 판정이 없습니다.",
       "saved": "실행 정책을 저장했습니다."
+    },
+    "timeline": {
+      "title": "행위 이벤트",
+      "chainOk": "체인 검증 통과 · {count}건",
+      "chainBroken": "체인 손상 · id {id}",
+      "collector": "기록 {written}건 · 유실 {dropped}건",
+      "exportJsonl": "JSONL 내보내기",
+      "exportCsv": "CSV 내보내기",
+      "time": "시각",
+      "severity": "심각도",
+      "event": "이벤트",
+      "tool": "도구",
+      "trace": "트레이스",
+      "task": "작업",
+      "empty": "기록된 이벤트가 없습니다."
     }
   },
   "tabs": {

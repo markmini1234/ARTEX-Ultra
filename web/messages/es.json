@@ -3867,7 +3867,8 @@
       "imports": "Importaciones",
       "rules": "Reglas",
       "indicators": "Indicadores",
-      "runtime": "Protección en tiempo de ejecución"
+      "runtime": "Protección en tiempo de ejecución",
+      "timeline": "Línea de tiempo"
     },
     "sources": {
       "name": "Nombre",
@@ -3950,6 +3951,21 @@
       "time": "Hora",
       "empty": "Aún no hay decisiones registradas.",
       "saved": "Política de ejecución guardada."
+    },
+    "timeline": {
+      "title": "Eventos de comportamiento",
+      "chainOk": "cadena verificada · {count} eventos",
+      "chainBroken": "cadena rota en id {id}",
+      "collector": "{written} registrados · {dropped} descartados",
+      "exportJsonl": "Exportar JSONL",
+      "exportCsv": "Exportar CSV",
+      "time": "Hora",
+      "severity": "Gravedad",
+      "event": "Evento",
+      "tool": "Herramienta",
+      "trace": "Traza",
+      "task": "Tarea",
+      "empty": "Aún no hay eventos."
     }
   },
   "tabs": {

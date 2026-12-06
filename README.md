@@ -51,8 +51,9 @@ ARTEX Ultra is the result of a security-evolution program. Phase 0 audited the e
 - **Credential isolation (shipped)** — secret-bearing environment variables (`*_KEY`, `*_TOKEN`, `*_SECRET`, `*_PASSWORD`, the LLM keys, the DB DSN) are removed from the process environment at startup, so a target-induced `env` / `printenv` in the agent's shell cannot read them. The application still resolves its own configuration through a vault.
 - **Read-only first contact and fail-closed (shipped)** — an operator toggle forbids shell and write tools on first contact with an unknown target, and a broken assessment refuses high-risk calls instead of allowing them.
 - **Auditable by default** — imports, promotions, approvals, rollbacks, indicator changes and every risk verdict record who did it and when. The single-admin model is stated explicitly rather than hidden behind a spoofable header.
+- **Behaviour timeline (C03, shipped)** — task start/pause/resume/stop, every tool call (requested / allowed / blocked / completed) and every model call append to one hash-chained event table with OpenTelemetry-style `trace_id`/`span_id`. Sensitive keys and secret-shaped values are redacted before storage; the chain can be re-verified, and a tampered row is reported at its exact id. Events export as JSONL or CSV.
 
-Phase 0 also produced the current-state audit and gap analysis the rest of the program is sequenced against. Still tracked, not claimed as shipped: unified behaviour audit (C03), an isolated lab (C04), detection validation (C05) and the approval-gated evolution loop (C06).
+Phase 0 also produced the current-state audit and gap analysis the rest of the program is sequenced against. Still tracked, not claimed as shipped: an isolated lab (C04), detection validation (C05) and the approval-gated evolution loop (C06).
 
 ### Screens
 
@@ -86,6 +87,11 @@ Real captures of the shipped page (System → Threat intel), taken against a loc
 <p align="center">
   <img src="screenshots/en/runtime-guard.png" width="900" alt="Runtime guard policy and risk decision log"><br>
   <sub><b>Runtime guard</b> — the policy switches and the decision log. Each row shows the risk level, the disposition (<code>allow</code> / <code>restrict</code> / <code>pause</code> / <code>quarantine</code>), the tool, the contributing signals and their confidence, so a blocked call can be explained rather than just refused.</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/en/audit-timeline.png" width="900" alt="Behaviour timeline with hash-chain verification"><br>
+  <sub><b>Behaviour timeline</b> — one task's events in order, each carrying the same <code>trace_id</code>. The badge reports the hash chain as verified; the header also shows collector health (written / dropped) and offers JSONL or CSV export.</sub>
 </p>
 
 ---
