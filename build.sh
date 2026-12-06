@@ -173,6 +173,11 @@ package_binary() {
   rm -rf "$package_root" "$archive"
   mkdir -p "$package_root"
   cp "$binary" "$package_root/"
+  # Node-side loader: lets an operator verify and install a signed release
+  # package without building anything.
+  for loader in artex-release artex-release.exe; do
+    if [ -f "$(dirname "$binary")/$loader" ]; then cp "$(dirname "$binary")/$loader" "$package_root/"; fi
+  done
   # 데몬 시작 스크립트가 정식 진입점입니다. 화면의 원클릭 업데이트는 프로세스가 종료된 뒤 이 스크립트가 다시 띄워 줘야 동작하고,
   # artex 본체를 직접 실행하면 업데이트 후 다시 기동되지 않습니다. 대상 시스템에 맞는 한 벌만 포함합니다.
   if [ "$goos" = "windows" ]; then
@@ -223,7 +228,22 @@ build_target() {
     -o "$output" \
     ./cmd/artex
 
+  # The node-side loader ships next to the server binary so an operator can
+  # verify and install a signed package without building anything.
+  loader_name="artex-release"
+  [ "$goos" = "windows" ] && loader_name="artex-release.exe"
+  GOSUMDB="$ARTEX_GOSUMDB" \
+  CGO_ENABLED=0 \
+  GOOS="$goos" \
+  GOARCH="$goarch" \
+  go build \
+    -trimpath \
+    -ldflags "-s -w -buildid= -X main.version=${ARTEX_BUILD_VERSION}" \
+    -o "$(dirname "$output")/${loader_name}" \
+    ./cmd/artex-release
+
   compress_binary "$output" "$goos"
+  compress_binary "$(dirname "$output")/${loader_name}" "$goos"
   if command -v file >/dev/null 2>&1; then file "$output"; fi
   if [ "$ARTEX_PACKAGE" = "1" ]; then package_binary "$output" "$goos" "$goarch"; fi
   ok "컴파일 완료: $output"
