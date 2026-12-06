@@ -180,7 +180,8 @@
       "tasks": "タスク",
       "tools": "ツール",
       "traffic": "トラフィック",
-      "workspace": "ワークスペース"
+      "workspace": "ワークスペース",
+      "threat-intel": "脅威インテリジェンス"
     }
   },
   "notFound": {
@@ -3854,5 +3855,82 @@
     "evidence": "証拠",
     "rootCause": "根本原因分析",
     "remediation": "修正の推奨事項"
+  },
+  "threatIntel": {
+    "title": "セキュリティインテリジェンス",
+    "subtitle": "外部の検出ルールと IOC を登録し、隔離領域でレビューしたうえで、承認されたものだけを有効化します。",
+    "refresh": "更新",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "tabs": {
+      "sources": "ソース",
+      "imports": "インポート",
+      "rules": "ルール",
+      "indicators": "IOC"
+    },
+    "sources": {
+      "name": "名前",
+      "type": "種類",
+      "license": "ライセンス",
+      "trust": "信頼度",
+      "enabled": "状態",
+      "enable": "有効化",
+      "disable": "無効化",
+      "empty": "登録済みのソースはありません。",
+      "add": "ソースを追加",
+      "uri": "URL / リポジトリ"
+    },
+    "imports": {
+      "rule": "ルール",
+      "severity": "深刻度",
+      "status": "状態",
+      "created": "作成日時",
+      "empty": "インポート待ちはありません。",
+      "promote": "昇格",
+      "reject": "却下",
+      "rejectPrompt": "却下理由を入力してください。",
+      "promotedToast": "ルール v{version} に昇格しました。",
+      "defaultChangelog": "隔離領域から昇格",
+      "importRule": "ルールをインポート",
+      "hint": "Sigma YAML を貼り付けてください。形式が不正な場合は却下理由とともに隔離領域に残ります。",
+      "source": "ソース",
+      "noSource": "ソースなし",
+      "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
+      "queue": "隔離領域に入れる",
+      "queuedToast": "隔離領域に追加しました。",
+      "duplicateToast": "同一のドキュメントが既に待機中です。"
+    },
+    "rules": {
+      "name": "名前",
+      "severity": "深刻度",
+      "status": "状態",
+      "version": "バージョン",
+      "license": "ライセンス",
+      "approvedBy": "承認者",
+      "createdBy": "作成者",
+      "createdAt": "日時",
+      "changelog": "変更概要",
+      "versions": "バージョン履歴",
+      "rollback": "ロールバック",
+      "details": "詳細",
+      "empty": "ルールはありません。",
+      "actions": {
+        "validated": "検証済みにする",
+        "approved": "承認",
+        "active": "有効化",
+        "disabled": "無効化",
+        "revoked": "失効",
+        "quarantined": "隔離",
+        "draft": "下書きに戻す"
+      }
+    },
+    "indicators": {
+      "type": "種類",
+      "value": "値",
+      "confidence": "信頼度",
+      "validUntil": "有効期限",
+      "status": "状態",
+      "empty": "IOC はありません。"
+    }
   }
 }

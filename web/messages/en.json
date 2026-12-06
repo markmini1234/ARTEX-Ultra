@@ -180,7 +180,8 @@
       "tasks": "Tasks",
       "tools": "Tools",
       "traffic": "Traffic",
-      "workspace": "Workspace"
+      "workspace": "Workspace",
+      "threat-intel": "Threat intel"
     }
   },
   "notFound": {
@@ -3854,5 +3855,82 @@
     "evidence": "Evidence",
     "rootCause": "Root Cause Analysis",
     "remediation": "Remediation"
+  },
+  "threatIntel": {
+    "title": "Security intelligence hub",
+    "subtitle": "Register external detection rules and IOCs, review them in quarantine, and activate only approved content.",
+    "refresh": "Refresh",
+    "cancel": "Cancel",
+    "save": "Save",
+    "tabs": {
+      "sources": "Sources",
+      "imports": "Imports",
+      "rules": "Rules",
+      "indicators": "Indicators"
+    },
+    "sources": {
+      "name": "Name",
+      "type": "Type",
+      "license": "License",
+      "trust": "Trust",
+      "enabled": "State",
+      "enable": "Enable",
+      "disable": "Disable",
+      "empty": "No sources registered yet.",
+      "add": "Add source",
+      "uri": "URL / repository"
+    },
+    "imports": {
+      "rule": "Rule",
+      "severity": "Severity",
+      "status": "Status",
+      "created": "Created",
+      "empty": "The import queue is empty.",
+      "promote": "Promote",
+      "reject": "Reject",
+      "rejectPrompt": "Enter a rejection reason.",
+      "promotedToast": "Promoted to rule v{version}.",
+      "defaultChangelog": "Promoted from quarantine",
+      "importRule": "Import rule",
+      "hint": "Paste Sigma YAML. Invalid documents stay in quarantine with a rejection reason.",
+      "source": "Source",
+      "noSource": "No source",
+      "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
+      "queue": "Queue for review",
+      "queuedToast": "Added to quarantine.",
+      "duplicateToast": "An identical document is already pending."
+    },
+    "rules": {
+      "name": "Name",
+      "severity": "Severity",
+      "status": "Status",
+      "version": "Version",
+      "license": "License",
+      "approvedBy": "Approved by",
+      "createdBy": "Author",
+      "createdAt": "Time",
+      "changelog": "Changelog",
+      "versions": "Version history",
+      "rollback": "Roll back",
+      "details": "Details",
+      "empty": "No rules yet.",
+      "actions": {
+        "validated": "Mark validated",
+        "approved": "Approve",
+        "active": "Activate",
+        "disabled": "Disable",
+        "revoked": "Revoke",
+        "quarantined": "Quarantine",
+        "draft": "To draft"
+      }
+    },
+    "indicators": {
+      "type": "Type",
+      "value": "Value",
+      "confidence": "Confidence",
+      "validUntil": "Valid until",
+      "status": "Status",
+      "empty": "No indicators yet."
+    }
   }
 }

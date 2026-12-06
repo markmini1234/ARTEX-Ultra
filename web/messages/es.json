@@ -180,7 +180,8 @@
       "tasks": "Tareas",
       "tools": "Herramientas",
       "traffic": "Tráfico",
-      "workspace": "Espacio de trabajo"
+      "workspace": "Espacio de trabajo",
+      "threat-intel": "Inteligencia"
     }
   },
   "notFound": {
@@ -3854,5 +3855,82 @@
     "evidence": "Evidencias",
     "rootCause": "Análisis de causa raíz",
     "remediation": "Recomendaciones de corrección"
+  },
+  "threatIntel": {
+    "title": "Centro de inteligencia de seguridad",
+    "subtitle": "Registre reglas de detección e IOC externos, revíselos en cuarentena y active solo el contenido aprobado.",
+    "refresh": "Actualizar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "tabs": {
+      "sources": "Fuentes",
+      "imports": "Importaciones",
+      "rules": "Reglas",
+      "indicators": "Indicadores"
+    },
+    "sources": {
+      "name": "Nombre",
+      "type": "Tipo",
+      "license": "Licencia",
+      "trust": "Confianza",
+      "enabled": "Estado",
+      "enable": "Activar",
+      "disable": "Desactivar",
+      "empty": "Aún no hay fuentes registradas.",
+      "add": "Añadir fuente",
+      "uri": "URL / repositorio"
+    },
+    "imports": {
+      "rule": "Regla",
+      "severity": "Gravedad",
+      "status": "Estado",
+      "created": "Creado",
+      "empty": "La cola de importación está vacía.",
+      "promote": "Promover",
+      "reject": "Rechazar",
+      "rejectPrompt": "Introduzca un motivo de rechazo.",
+      "promotedToast": "Promovido a la regla v{version}.",
+      "defaultChangelog": "Promovido desde cuarentena",
+      "importRule": "Importar regla",
+      "hint": "Pegue YAML de Sigma. Los documentos no válidos se quedan en cuarentena con el motivo del rechazo.",
+      "source": "Fuente",
+      "noSource": "Sin fuente",
+      "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
+      "queue": "Enviar a revisión",
+      "queuedToast": "Añadido a cuarentena.",
+      "duplicateToast": "Ya hay un documento idéntico pendiente."
+    },
+    "rules": {
+      "name": "Nombre",
+      "severity": "Gravedad",
+      "status": "Estado",
+      "version": "Versión",
+      "license": "Licencia",
+      "approvedBy": "Aprobado por",
+      "createdBy": "Autor",
+      "createdAt": "Hora",
+      "changelog": "Cambios",
+      "versions": "Historial de versiones",
+      "rollback": "Revertir",
+      "details": "Detalles",
+      "empty": "Aún no hay reglas.",
+      "actions": {
+        "validated": "Marcar validada",
+        "approved": "Aprobar",
+        "active": "Activar",
+        "disabled": "Desactivar",
+        "revoked": "Revocar",
+        "quarantined": "Cuarentena",
+        "draft": "A borrador"
+      }
+    },
+    "indicators": {
+      "type": "Tipo",
+      "value": "Valor",
+      "confidence": "Confianza",
+      "validUntil": "Válido hasta",
+      "status": "Estado",
+      "empty": "Aún no hay indicadores."
+    }
   }
 }

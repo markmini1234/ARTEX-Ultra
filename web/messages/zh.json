@@ -180,7 +180,8 @@
       "tasks": "任务",
       "tools": "工具",
       "traffic": "流量",
-      "workspace": "工作空间"
+      "workspace": "工作空间",
+      "threat-intel": "情报中心"
     }
   },
   "notFound": {
@@ -3854,5 +3855,82 @@
     "evidence": "证据",
     "rootCause": "根因分析",
     "remediation": "修复建议"
+  },
+  "threatIntel": {
+    "title": "情报中心",
+    "subtitle": "登记外部检测规则与 IOC，在隔离区审核，只有审批通过的内容才会启用。",
+    "refresh": "刷新",
+    "cancel": "取消",
+    "save": "保存",
+    "tabs": {
+      "sources": "情报源",
+      "imports": "导入",
+      "rules": "规则",
+      "indicators": "IOC"
+    },
+    "sources": {
+      "name": "名称",
+      "type": "类型",
+      "license": "许可证",
+      "trust": "可信等级",
+      "enabled": "状态",
+      "enable": "启用",
+      "disable": "禁用",
+      "empty": "尚未登记情报源。",
+      "add": "添加情报源",
+      "uri": "URL / 仓库"
+    },
+    "imports": {
+      "rule": "规则",
+      "severity": "严重性",
+      "status": "状态",
+      "created": "创建时间",
+      "empty": "导入队列为空。",
+      "promote": "提升",
+      "reject": "拒绝",
+      "rejectPrompt": "请输入拒绝原因。",
+      "promotedToast": "已提升为规则 v{version}。",
+      "defaultChangelog": "从隔离区提升",
+      "importRule": "导入规则",
+      "hint": "粘贴 Sigma YAML。格式不合法会连同拒绝原因留在隔离区。",
+      "source": "情报源",
+      "noSource": "不关联情报源",
+      "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
+      "queue": "放入隔离区",
+      "queuedToast": "已加入隔离区。",
+      "duplicateToast": "相同文档已在等待审核。"
+    },
+    "rules": {
+      "name": "名称",
+      "severity": "严重性",
+      "status": "状态",
+      "version": "版本",
+      "license": "许可证",
+      "approvedBy": "审批人",
+      "createdBy": "操作者",
+      "createdAt": "时间",
+      "changelog": "变更摘要",
+      "versions": "版本记录",
+      "rollback": "回滚",
+      "details": "详情",
+      "empty": "暂无规则。",
+      "actions": {
+        "validated": "标记已校验",
+        "approved": "审批通过",
+        "active": "启用",
+        "disabled": "禁用",
+        "revoked": "撤销",
+        "quarantined": "隔离",
+        "draft": "转为草稿"
+      }
+    },
+    "indicators": {
+      "type": "类型",
+      "value": "值",
+      "confidence": "置信度",
+      "validUntil": "有效期至",
+      "status": "状态",
+      "empty": "暂无 IOC。"
+    }
   }
 }
