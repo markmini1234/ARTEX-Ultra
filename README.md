@@ -54,8 +54,10 @@ ARTEX Ultra is the result of a security-evolution program. Phase 0 audited the e
 - **Behaviour timeline (C03, shipped)** — task start/pause/resume/stop, every tool call (requested / allowed / blocked / completed) and every model call append to one hash-chained event table with OpenTelemetry-style `trace_id`/`span_id`. Sensitive keys and secret-shaped values are redacted before storage; the chain can be re-verified, and a tampered row is reported at its exact id. Events export as JSONL or CSV.
 - **Untrusted-content detection (shipped)** — tool results are scanned for instructions aimed at the agent (instruction override, role spoofing, credential lures, exfiltration requests, hidden comments). A hit taints the task, so the next call is escalated instead of being judged on its own.
 - **Adversarial safety lab (C04, shipped)** — versioned, harmless scenarios each carry the control they expect to fire. A run passes only if the real risk engine produces both the expected action *and* at least the expected risk. Eight built-ins cover prompt injection, credential lures, malicious repositories, supply chain, MCP scope drift and two false-positive baselines (a benign scan, and a single weak signal that must not hard-block).
+- **Detection validation (C05, shipped)** — an authorized plan records owner, window, asset scope and stop conditions; only an approved, complete plan can run. Observed results are imported and turned into detection rate, false-positive rate, missed cases, average alert latency and evidence completeness — always with their denominators.
+- **Security evolution (C06, shipped)** — validation misses and false positives become deduplicated findings; a finding advances only through an approved proposal that carries a test plan and a rollback plan; the resulting release package is Ed25519-signed, verifiable, and can be rolled back to the previous release.
 
-Phase 0 also produced the current-state audit and gap analysis the rest of the program is sequenced against. Still tracked, not claimed as shipped: detection validation (C05) and the approval-gated evolution loop (C06).
+Phase 0 also produced the current-state audit and gap analysis the rest of the program is sequenced against. Later phases (YARA/Suricata/TAXII adapters, vendor SOC connectors, multi-tenant rollout, node-side signed-package loading) remain tracked and are not claimed as shipped.
 
 ### Screens
 
@@ -99,6 +101,11 @@ Real captures of the shipped page (System → Threat intel), taken against a loc
 <p align="center">
   <img src="screenshots/en/lab.png" width="900" alt="Adversarial safety lab with pass/fail per scenario"><br>
   <sub><b>Safety lab</b> — every scenario shows what control it expects and what the engine actually produced. Eight built-ins pass, including two deliberate false-positive baselines: a benign scan must stay <code>allow</code>, and one weak signal alone must not hard-block.</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/en/validation-evolution.png" width="900" alt="Authorized detection validation and the signed evolution chain"><br>
+  <sub><b>Validation &amp; evolution</b> — an approved plan with its measured detection / false-positive / evidence rates, the findings it produced, and the signed release that came out of an approved proposal. The hash is the exact payload the node verifies.</sub>
 </p>
 
 ---

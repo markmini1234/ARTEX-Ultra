@@ -3869,7 +3869,8 @@
       "indicators": "IOC",
       "runtime": "実行時ガード",
       "timeline": "行動タイムライン",
-      "lab": "セーフティラボ"
+      "lab": "セーフティラボ",
+      "evolution": "検証と進化"
     },
     "sources": {
       "name": "名前",
@@ -3982,6 +3983,33 @@
       "builtin": "組み込み",
       "summaryText": "有効 {enabled} 件 · 合格 {pass} · 失敗 {fail}",
       "empty": "シナリオがありません。"
+    },
+    "evolution": {
+      "validationTitle": "検出検証",
+      "validationHint": "承認済みの計画だけが実行できます。結果を取り込むと検出率・誤検知率・証拠完全率を算出します。",
+      "plan": "計画",
+      "status": "状態",
+      "detection": "検出率",
+      "falsePositive": "誤検知率",
+      "evidence": "証拠完全率",
+      "approve": "承認",
+      "reject": "却下",
+      "run": "実行",
+      "findingsTitle": "セキュリティ所見",
+      "findingsHint": "所見は承認済みの提案と署名済みリリースを経てのみ前進します。",
+      "finding": "所見",
+      "severity": "深刻度",
+      "proposal": "提案",
+      "release": "リリース",
+      "rollback": "ロールバック",
+      "releasesTitle": "署名済みリリース",
+      "releasesHint": "各パッケージは Ed25519 で署名され、検証に失敗したものは読み込みません。",
+      "version": "バージョン",
+      "hash": "ハッシュ",
+      "releasedAt": "リリース日時",
+      "noPlans": "検証計画がありません。",
+      "noFindings": "所見がありません。",
+      "noReleases": "リリースがありません。"
     }
   },
   "tabs": {

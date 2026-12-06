@@ -3869,7 +3869,8 @@
       "indicators": "IOC",
       "runtime": "运行时防护",
       "timeline": "行为时间线",
-      "lab": "安全实验室"
+      "lab": "安全实验室",
+      "evolution": "验证与演进"
     },
     "sources": {
       "name": "名称",
@@ -3982,6 +3983,33 @@
       "builtin": "内置",
       "summaryText": "已启用 {enabled} 个 · 通过 {pass} · 失败 {fail}",
       "empty": "暂无场景。"
+    },
+    "evolution": {
+      "validationTitle": "检测验证",
+      "validationHint": "只有已批准的测试计划可以执行；导入结果后计算检出率、误报率与证据完整度。",
+      "plan": "测试计划",
+      "status": "状态",
+      "detection": "检出率",
+      "falsePositive": "误报率",
+      "evidence": "证据完整度",
+      "approve": "审批",
+      "reject": "拒绝",
+      "run": "执行",
+      "findingsTitle": "安全发现",
+      "findingsHint": "发现项只能通过已批准的升级建议与签名发布向前推进。",
+      "finding": "发现",
+      "severity": "严重度",
+      "proposal": "升级建议",
+      "release": "发布",
+      "rollback": "回滚",
+      "releasesTitle": "签名发布",
+      "releasesHint": "每个包都经 Ed25519 签名；校验失败时节点应拒绝加载。",
+      "version": "版本",
+      "hash": "哈希",
+      "releasedAt": "发布时间",
+      "noPlans": "暂无测试计划。",
+      "noFindings": "暂无发现项。",
+      "noReleases": "暂无发布。"
     }
   },
   "tabs": {

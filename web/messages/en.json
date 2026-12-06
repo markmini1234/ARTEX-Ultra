@@ -3869,7 +3869,8 @@
       "indicators": "Indicators",
       "runtime": "Runtime guard",
       "timeline": "Behaviour timeline",
-      "lab": "Safety lab"
+      "lab": "Safety lab",
+      "evolution": "Validation & evolution"
     },
     "sources": {
       "name": "Name",
@@ -3982,6 +3983,33 @@
       "builtin": "built-in",
       "summaryText": "{enabled} enabled · {pass} passing · {fail} failing",
       "empty": "No scenarios."
+    },
+    "evolution": {
+      "validationTitle": "Detection validation",
+      "validationHint": "Only approved plans can run. Imported results drive the detection, false-positive and evidence rates.",
+      "plan": "Plan",
+      "status": "Status",
+      "detection": "Detection",
+      "falsePositive": "False positive",
+      "evidence": "Evidence",
+      "approve": "Approve",
+      "reject": "Reject",
+      "run": "Run",
+      "findingsTitle": "Security findings",
+      "findingsHint": "A finding only moves forward through an approved proposal and a signed release.",
+      "finding": "Finding",
+      "severity": "Severity",
+      "proposal": "Proposal",
+      "release": "Release",
+      "rollback": "Roll back",
+      "releasesTitle": "Signed releases",
+      "releasesHint": "Each package is Ed25519-signed; a node must refuse to load one that does not verify.",
+      "version": "Version",
+      "hash": "Hash",
+      "releasedAt": "Released",
+      "noPlans": "No validation plans.",
+      "noFindings": "No findings.",
+      "noReleases": "No releases."
     }
   },
   "tabs": {

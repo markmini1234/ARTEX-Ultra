@@ -3869,7 +3869,8 @@
       "indicators": "IOC",
       "runtime": "런타임 보호",
       "timeline": "행위 타임라인",
-      "lab": "안전 실험실"
+      "lab": "안전 실험실",
+      "evolution": "검증·진화"
     },
     "sources": {
       "name": "이름",
@@ -3982,6 +3983,33 @@
       "builtin": "내장",
       "summaryText": "활성 {enabled}개 · 최근 통과 {pass} · 실패 {fail}",
       "empty": "시나리오가 없습니다."
+    },
+    "evolution": {
+      "validationTitle": "탐지 검증",
+      "validationHint": "승인된 계획만 실행됩니다. 결과를 가져오면 탐지율·오탐률·증거 완성도가 계산됩니다.",
+      "plan": "계획",
+      "status": "상태",
+      "detection": "탐지율",
+      "falsePositive": "오탐률",
+      "evidence": "증거 완성도",
+      "approve": "승인",
+      "reject": "거부",
+      "run": "실행",
+      "findingsTitle": "보안 발견",
+      "findingsHint": "발견 항목은 승인된 제안과 서명된 릴리스로만 이어집니다.",
+      "finding": "발견",
+      "severity": "심각도",
+      "proposal": "제안",
+      "release": "릴리스",
+      "rollback": "롤백",
+      "releasesTitle": "서명된 릴리스",
+      "releasesHint": "각 패키지는 Ed25519 로 서명되며, 검증 실패 시 노드가 로드하지 않습니다.",
+      "version": "버전",
+      "hash": "해시",
+      "releasedAt": "릴리스 시각",
+      "noPlans": "검증 계획이 없습니다.",
+      "noFindings": "보안 발견이 없습니다.",
+      "noReleases": "릴리스가 없습니다."
     }
   },
   "tabs": {

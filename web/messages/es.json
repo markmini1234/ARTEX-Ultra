@@ -3869,7 +3869,8 @@
       "indicators": "Indicadores",
       "runtime": "Protección en tiempo de ejecución",
       "timeline": "Línea de tiempo",
-      "lab": "Laboratorio"
+      "lab": "Laboratorio",
+      "evolution": "Validación y evolución"
     },
     "sources": {
       "name": "Nombre",
@@ -3982,6 +3983,33 @@
       "builtin": "integrado",
       "summaryText": "{enabled} activos · {pass} correctos · {fail} fallidos",
       "empty": "No hay escenarios."
+    },
+    "evolution": {
+      "validationTitle": "Validación de detección",
+      "validationHint": "Solo se ejecutan planes aprobados. Los resultados importados calculan las tasas de detección, falsos positivos y evidencia.",
+      "plan": "Plan",
+      "status": "Estado",
+      "detection": "Detección",
+      "falsePositive": "Falsos positivos",
+      "evidence": "Evidencia",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "run": "Ejecutar",
+      "findingsTitle": "Hallazgos",
+      "findingsHint": "Un hallazgo solo avanza mediante una propuesta aprobada y una versión firmada.",
+      "finding": "Hallazgo",
+      "severity": "Gravedad",
+      "proposal": "Propuesta",
+      "release": "Publicar",
+      "rollback": "Revertir",
+      "releasesTitle": "Versiones firmadas",
+      "releasesHint": "Cada paquete está firmado con Ed25519; un nodo debe rechazar el que no verifique.",
+      "version": "Versión",
+      "hash": "Hash",
+      "releasedAt": "Publicado",
+      "noPlans": "No hay planes.",
+      "noFindings": "No hay hallazgos.",
+      "noReleases": "No hay versiones."
     }
   },
   "tabs": {
