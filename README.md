@@ -52,6 +52,35 @@ ARTEX Ultra is the result of a security-evolution program. Phase 0 audited the e
 
 Phase 0 also produced the current-state audit and gap analysis that the rest of the program is sequenced against: runtime guardrails (C02), unified behaviour audit (C03), an isolated lab (C04), detection validation (C05) and the approval-gated evolution loop (C06). Those are tracked, not claimed as shipped.
 
+### Screens
+
+Real captures of the shipped page (System → Threat intel), taken against a local instance with demo data. Every value shown is a sample: the sources, rules and indicators are synthetic, and the hosts use documentation address ranges (`198.51.100.0/24`, `203.0.113.0/24`, `2001:db8::/32`).
+
+<p align="center">
+  <img src="screenshots/en/sources.png" width="900" alt="Registered intelligence sources with license, trust level and state"><br>
+  <sub><b>Sources</b> — each feed carries its license, trust level and enable/disable state, so an unverified feed is visible and switched off rather than silently trusted.</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/en/imports.png" width="900" alt="Import quarantine with pending, promoted and rejected entries"><br>
+  <sub><b>Imports (quarantine)</b> — every document lands here first. Valid rules wait for review, and a malformed one stays behind with the parser's reason attached instead of disappearing.</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/en/rules.png" width="900" alt="Rule registry showing severity, lifecycle status and version"><br>
+  <sub><b>Rules</b> — the lifecycle is visible per rule: <code>validated</code> waits for approval, <code>quarantined</code> is parked, <code>active</code> is in force. Only the legal next steps are offered as buttons.</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/en/rule-detail.png" width="900" alt="Rule detail with immutable version history and rollback"><br>
+  <sub><b>Version history</b> — each revision keeps its changelog, author and time. Rolling back appends a new version (<code>v3 = rollback to v1</code>) rather than erasing v2, so the rollback itself is auditable.</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/en/indicators.png" width="900" alt="Normalized IOC list with type, confidence and validity"><br>
+  <sub><b>Indicators</b> — IPv4/IPv6, domain, URL and file-hash IOCs are normalized and deduplicated on a hash of the canonical value, with per-indicator confidence and validity.</sub>
+</p>
+
 ---
 
 ## ⚠️ Read first — authorized use and legal notice

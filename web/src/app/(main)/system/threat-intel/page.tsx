@@ -547,7 +547,7 @@ function ImportRuleDialog(props: {
 
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{t("imports.importRule")}</DialogTitle>
         </DialogHeader>
@@ -601,7 +601,7 @@ function RuleDetailDialog(props: {
   const detail = props.detail;
   return (
     <Dialog open={detail !== null} onOpenChange={props.onOpenChange}>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{detail ? detail.rule.name : t("rules.details")}</DialogTitle>
         </DialogHeader>
