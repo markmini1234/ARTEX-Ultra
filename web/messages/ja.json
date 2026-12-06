@@ -4013,7 +4013,20 @@
       "releasedAt": "リリース日時",
       "noPlans": "検証計画がありません。",
       "noFindings": "所見がありません。",
-      "noReleases": "リリースがありません。"
+      "noReleases": "リリースがありません。",
+      "runGate": "回帰ゲート実行",
+      "gatePass": "回帰ゲート通過（{total} 件）",
+      "gateFail": "回帰ゲート失敗: {failed}/{total}",
+      "gateCount": "回帰 {failed}/{total}",
+      "diff": "差分",
+      "diffTitle": "バージョン差分",
+      "diffFromTo": "v{from} → v{to}",
+      "diffFirst": "初回リリース v{to}（比較対象なし）",
+      "diffNone": "署名済みペイロードは同一です。",
+      "diffField": "フィールド",
+      "diffFrom": "変更前",
+      "diffTo": "変更後",
+      "diffUnavailable": "前回のリリースはペイロード保存前のため比較できません。"
     }
   },
   "tabs": {

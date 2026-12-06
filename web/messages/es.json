@@ -4013,7 +4013,20 @@
       "releasedAt": "Publicado",
       "noPlans": "No hay planes.",
       "noFindings": "No hay hallazgos.",
-      "noReleases": "No hay versiones."
+      "noReleases": "No hay versiones.",
+      "runGate": "Ejecutar control",
+      "gatePass": "Control superado ({total} escenarios)",
+      "gateFail": "Control fallido: {failed}/{total}",
+      "gateCount": "{failed}/{total} con regresión",
+      "diff": "Diff",
+      "diffTitle": "Diferencias de versión",
+      "diffFromTo": "v{from} → v{to}",
+      "diffFirst": "Primera versión v{to} (nada que comparar)",
+      "diffNone": "Las cargas firmadas son idénticas.",
+      "diffField": "Campo",
+      "diffFrom": "Antes",
+      "diffTo": "Después",
+      "diffUnavailable": "La versión anterior es previa al almacenamiento de cargas, no se puede comparar."
     }
   },
   "tabs": {

@@ -79,6 +79,8 @@ import type {
   PolicyDecisionSummary,
   PromptVar,
   PromptVersion,
+  RegressionGate,
+  ReleaseDiff,
   ReleasePackage,
   RuleImport,
   RuleStatus,
@@ -1465,6 +1467,10 @@ export const api = {
   securityCreateRelease: (proposalId: number) =>
     post<ReleasePackage>("/v1/security/releases", { proposal_id: proposalId }),
   securityVerifyRelease: (id: number) => get<{ valid: boolean; reason?: string }>(`/v1/security/releases/${id}/verify`),
+  securityProposalGate: (id: number) =>
+    get<{ gate: RegressionGate | null }>(`/v1/security/proposals/${id}/gate`).then((r) => r.gate),
+  securityRunProposalGate: (id: number) => post<RegressionGate>(`/v1/security/proposals/${id}/gate`),
+  securityReleaseDiff: (id: number) => get<ReleaseDiff>(`/v1/security/releases/${id}/diff`),
   securityRollbackRelease: (id: number) =>
     post<{ rolled_back: ReleasePackage; current: ReleasePackage | null }>(`/v1/security/releases/${id}/rollback`),
   securityEventsExportUrl: (opts?: { task?: string; format?: "jsonl" | "csv" }) => {

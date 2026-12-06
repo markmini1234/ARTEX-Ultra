@@ -4013,7 +4013,20 @@
       "releasedAt": "发布时间",
       "noPlans": "暂无测试计划。",
       "noFindings": "暂无发现项。",
-      "noReleases": "暂无发布。"
+      "noReleases": "暂无发布。",
+      "runGate": "运行回归门禁",
+      "gatePass": "回归门禁通过（{total} 个场景）",
+      "gateFail": "回归门禁失败：{failed}/{total}",
+      "gateCount": "{failed}/{total} 个回归",
+      "diff": "差异",
+      "diffTitle": "版本差异",
+      "diffFromTo": "v{from} → v{to}",
+      "diffFirst": "首个发布 v{to}（无可比对象）",
+      "diffNone": "签名载荷完全相同。",
+      "diffField": "字段",
+      "diffFrom": "原值",
+      "diffTo": "新值",
+      "diffUnavailable": "上一版本未存证签名载荷，无法比较。"
     }
   },
   "tabs": {

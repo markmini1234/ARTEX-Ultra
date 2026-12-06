@@ -1109,8 +1109,11 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/v1/security/proposals/{id}/reject", s.secDecideProposal)
 	mux.HandleFunc("GET /api/v1/security/releases", s.secListReleases)
 	mux.HandleFunc("POST /api/v1/security/releases", s.secCreateRelease)
+	mux.HandleFunc("POST /api/v1/security/proposals/{id}/gate", s.secRunRegressionGate)
+	mux.HandleFunc("GET /api/v1/security/proposals/{id}/gate", s.secGetRegressionGate)
 	mux.HandleFunc("POST /api/v1/security/releases/{id}/rollback", s.secRollbackRelease)
 	mux.HandleFunc("GET /api/v1/security/releases/{id}/verify", s.secVerifyRelease)
+	mux.HandleFunc("GET /api/v1/security/releases/{id}/diff", s.secReleaseDiff)
 
 	// /api/* goes through CORS + JWT; everything else is served by the embedded
 	// frontend (public — auth is enforced client-side and on the API). With the

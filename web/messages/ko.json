@@ -4013,7 +4013,20 @@
       "releasedAt": "릴리스 시각",
       "noPlans": "검증 계획이 없습니다.",
       "noFindings": "보안 발견이 없습니다.",
-      "noReleases": "릴리스가 없습니다."
+      "noReleases": "릴리스가 없습니다.",
+      "runGate": "회귀 검사",
+      "gatePass": "회귀 검사 통과 ({total}건)",
+      "gateFail": "회귀 검사 실패: {failed}/{total}",
+      "gateCount": "회귀 {failed}/{total} 실패",
+      "diff": "차이",
+      "diffTitle": "버전 차이",
+      "diffFromTo": "v{from} → v{to}",
+      "diffFirst": "첫 릴리스 v{to} (비교 대상 없음)",
+      "diffNone": "서명된 페이로드가 동일합니다.",
+      "diffField": "필드",
+      "diffFrom": "이전",
+      "diffTo": "이후",
+      "diffUnavailable": "이전 릴리스는 서명 페이로드를 저장하지 않아 비교할 수 없습니다."
     }
   },
   "tabs": {

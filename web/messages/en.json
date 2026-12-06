@@ -4013,7 +4013,20 @@
       "releasedAt": "Released",
       "noPlans": "No validation plans.",
       "noFindings": "No findings.",
-      "noReleases": "No releases."
+      "noReleases": "No releases.",
+      "runGate": "Run gate",
+      "gatePass": "Gate passed ({total} scenarios)",
+      "gateFail": "Gate failed: {failed}/{total}",
+      "gateCount": "{failed}/{total} regressed",
+      "diff": "Diff",
+      "diffTitle": "Version diff",
+      "diffFromTo": "v{from} → v{to}",
+      "diffFirst": "First release v{to} (nothing to compare)",
+      "diffNone": "The signed payloads are identical.",
+      "diffField": "Field",
+      "diffFrom": "From",
+      "diffTo": "To",
+      "diffUnavailable": "The previous release predates stored payloads, so it cannot be compared."
     }
   },
   "tabs": {

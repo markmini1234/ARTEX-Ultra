@@ -58,6 +58,7 @@ ARTEX Ultra is the result of a security-evolution program. Phase 0 audited the e
 - **Adversarial safety lab (C04, shipped)** — versioned, harmless scenarios each carry the control they expect to fire. A run passes only if the real risk engine produces both the expected action *and* at least the expected risk. Eight built-ins cover prompt injection, credential lures, malicious repositories, supply chain, MCP scope drift and two false-positive baselines (a benign scan, and a single weak signal that must not hard-block).
 - **Detection validation (C05, shipped)** — an authorized plan records owner, window, asset scope and stop conditions; only an approved, complete plan can run. Observed results are imported and turned into detection rate, false-positive rate, missed cases, average alert latency and evidence completeness — always with their denominators.
 - **Security evolution (C06, shipped)** — validation misses and false positives become deduplicated findings; a finding advances only through an approved proposal that carries a test plan and a rollback plan; the resulting release package is Ed25519-signed, verifiable, and can be rolled back to the previous release.
+- **Regression gate and version diff (shipped)** — a release re-runs the whole safety-lab suite first and is refused if any scenario regressed; the evaluation is recorded even when it refuses. Each package stores the exact signed payload, so verification does not drift when a proposal is edited later, and a version diff compares those signed bytes rather than current text.
 
 Phase 0 also produced the current-state audit and gap analysis the rest of the program is sequenced against. Later phases (YARA/Suricata/TAXII adapters, vendor SOC connectors, multi-tenant rollout, node-side signed-package loading) remain tracked and are not claimed as shipped.
 
@@ -107,7 +108,7 @@ Real captures of the shipped page (System → Threat intel), taken against a loc
 
 <p align="center">
   <img src="screenshots/en/validation-evolution.png" width="900" alt="Authorized detection validation and the signed evolution chain"><br>
-  <sub><b>Validation &amp; evolution</b> — an approved plan with its measured detection / false-positive / evidence rates, the findings it produced, and the signed release that came out of an approved proposal. The hash is the exact payload the node verifies.</sub>
+  <sub><b>Validation &amp; evolution</b> — an approved plan with its measured detection / false-positive / evidence rates, the findings it produced, and the signed releases that came out of approved proposals. Each release shows its regression-gate result (<code>0/8 regressed</code>) and its version diff.</sub>
 </p>
 
 ---
