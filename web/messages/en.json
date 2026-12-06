@@ -3952,7 +3952,11 @@
       "task": "Task",
       "time": "Time",
       "empty": "No decisions recorded yet.",
-      "saved": "Runtime policy saved."
+      "saved": "Runtime policy saved.",
+      "egress": "Enforce egress allowlist",
+      "egressHint": "When on, the proxy refuses any host not on the list with an immediate 403 — not the target's WAF.",
+      "egressAllow": "Allowed hosts",
+      "egressAllowHint": "Comma or newline separated: example.com, .example.com (with subdomains), 10.0.0.0/8, 203.0.113.7, *"
     },
     "timeline": {
       "title": "Behaviour events",

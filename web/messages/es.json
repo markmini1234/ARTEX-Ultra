@@ -3952,7 +3952,11 @@
       "task": "Tarea",
       "time": "Hora",
       "empty": "Aún no hay decisiones registradas.",
-      "saved": "Política de ejecución guardada."
+      "saved": "Política de ejecución guardada.",
+      "egress": "Aplicar lista de salida",
+      "egressHint": "Si está activo, el proxy rechaza con 403 cualquier host fuera de la lista; no es el WAF del objetivo.",
+      "egressAllow": "Hosts permitidos",
+      "egressAllowHint": "Separados por coma o línea: example.com, .example.com (con subdominios), 10.0.0.0/8, 203.0.113.7, *"
     },
     "timeline": {
       "title": "Eventos de comportamiento",

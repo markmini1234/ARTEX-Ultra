@@ -3952,7 +3952,11 @@
       "task": "任务",
       "time": "时间",
       "empty": "暂无决策记录。",
-      "saved": "运行策略已保存。"
+      "saved": "运行策略已保存。",
+      "egress": "启用出站白名单",
+      "egressHint": "开启后，代理会立即以 403 拒绝名单外主机，且与目标 WAF 无关。",
+      "egressAllow": "允许的主机",
+      "egressAllowHint": "逗号或换行分隔：example.com、.example.com（含子域）、10.0.0.0/8、203.0.113.7、*"
     },
     "timeline": {
       "title": "行为事件",
