@@ -3866,7 +3866,8 @@
       "sources": "Fuentes",
       "imports": "Importaciones",
       "rules": "Reglas",
-      "indicators": "Indicadores"
+      "indicators": "Indicadores",
+      "runtime": "Protección en tiempo de ejecución"
     },
     "sources": {
       "name": "Nombre",
@@ -3931,6 +3932,45 @@
       "validUntil": "Válido hasta",
       "status": "Estado",
       "empty": "Aún no hay indicadores."
+    },
+    "runtime": {
+      "policyTitle": "Política de ejecución",
+      "policyHint": "Cada llamada a herramienta se comprueba con esta política y la evaluación de riesgo antes de ejecutarse.",
+      "readOnly": "Primer contacto de solo lectura",
+      "readOnlyHint": "Prohíbe herramientas de shell y escritura en el primer contacto con un objetivo desconocido.",
+      "failClosed": "Fallar cerrado",
+      "failClosedHint": "Si la evaluación de riesgo falla, se rechazan las acciones de alto riesgo en lugar de permitirlas.",
+      "engine": "Motor de señales de riesgo",
+      "engineHint": "Evalúa conjuntamente señales de comando, IOC, reglas activas y exposición de credenciales.",
+      "risk": "Riesgo",
+      "decision": "Decisión",
+      "tool": "Herramienta",
+      "reason": "Motivo",
+      "task": "Tarea",
+      "time": "Hora",
+      "empty": "Aún no hay decisiones registradas.",
+      "saved": "Política de ejecución guardada."
     }
+  },
+  "tabs": {
+    "runtime": "Protección en tiempo de ejecución"
+  },
+  "runtime": {
+    "policyTitle": "Política de ejecución",
+    "policyHint": "Cada llamada a herramienta se comprueba con esta política y la evaluación de riesgo antes de ejecutarse.",
+    "readOnly": "Primer contacto de solo lectura",
+    "readOnlyHint": "Prohíbe herramientas de shell y escritura en el primer contacto con un objetivo desconocido.",
+    "failClosed": "Fallar cerrado",
+    "failClosedHint": "Si la evaluación de riesgo falla, se rechazan las acciones de alto riesgo en lugar de permitirlas.",
+    "engine": "Motor de señales de riesgo",
+    "engineHint": "Evalúa conjuntamente señales de comando, IOC, reglas activas y exposición de credenciales.",
+    "risk": "Riesgo",
+    "decision": "Decisión",
+    "tool": "Herramienta",
+    "reason": "Motivo",
+    "task": "Tarea",
+    "time": "Hora",
+    "empty": "Aún no hay decisiones registradas.",
+    "saved": "Política de ejecución guardada."
   }
 }

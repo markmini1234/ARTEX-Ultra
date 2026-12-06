@@ -18,6 +18,7 @@ import (
 
 	"github.com/Autumn-27/artex/agent"
 	"github.com/Autumn-27/artex/config"
+	"github.com/Autumn-27/artex/security/policy"
 	"github.com/Autumn-27/artex/selfupdate"
 	"github.com/Autumn-27/artex/server"
 )
@@ -51,6 +52,12 @@ func main() {
 }
 
 func run() int {
+	// Strip credentials from the process environment before anything else reads
+	// it: agent shell subprocesses inherit os.Environ() and would otherwise be
+	// able to dump the LLM key or DB DSN. The values stay reachable through
+	// policy.Lookup for the application itself.
+	policy.IsolateCredentials()
+
 	var (
 		addr    = flag.String("addr", "127.0.0.1:8787", "HTTP listen address (default accepts local connections only; use :8787 to serve other hosts)")
 		dataDir = flag.String("data", filepath.Join(config.BaseDir(), "data"), "data directory for SQLite stores (default: data/ next to the executable)")

@@ -25,7 +25,24 @@ const judgeWorkerLane = "judge"
 // chatGuard returns a guard wired with the manager's interceptor, used for chat
 // conversations. Called once per applyLLM so a new LLM config always gets a fresh guard.
 func (s *Server) chatGuard() *guard.Guard {
-	return guard.NewWithInterceptor(s.m.interceptor)
+	return s.wireRisk(guard.NewWithInterceptor(s.m.interceptor))
+}
+
+// wireRisk attaches the §2.4 risk evaluator and the quarantine handler to a
+// guard. Both are optional: if the DB is unavailable the guard keeps its
+// pre-Phase-2 behaviour.
+func (s *Server) wireRisk(g *guard.Guard) *guard.Guard {
+	if s.m == nil || s.m.pg == nil {
+		return g
+	}
+	g.WithRisk(guard.NewRiskEvaluator(s.m.pg))
+	g.WithQuarantine(func(taskID, reason string) {
+		if s.engine == nil {
+			return
+		}
+		s.engine.Pause(taskID, fmt.Errorf("security quarantine: %s", reason))
+	})
+	return g
 }
 
 // 사용자에게 노출되는 판정(judge) 모델 오류 메시지(한국어). 이 오류는

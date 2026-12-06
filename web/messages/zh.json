@@ -3866,7 +3866,8 @@
       "sources": "情报源",
       "imports": "导入",
       "rules": "规则",
-      "indicators": "IOC"
+      "indicators": "IOC",
+      "runtime": "运行时防护"
     },
     "sources": {
       "name": "名称",
@@ -3931,6 +3932,45 @@
       "validUntil": "有效期至",
       "status": "状态",
       "empty": "暂无 IOC。"
+    },
+    "runtime": {
+      "policyTitle": "运行策略",
+      "policyHint": "每次工具调用执行前都会经过该策略与风险评估。",
+      "readOnly": "只读初始接触",
+      "readOnlyHint": "首次接触未知目标时禁止 shell 与写操作工具。",
+      "failClosed": "失效即拒绝（fail-closed）",
+      "failClosedHint": "风险评估失败时拒绝高风险操作，而不是放行。",
+      "engine": "风险信号引擎",
+      "engineHint": "综合评估命令、IOC、启用规则与凭据暴露等多重信号。",
+      "risk": "风险等级",
+      "decision": "处置",
+      "tool": "工具",
+      "reason": "依据",
+      "task": "任务",
+      "time": "时间",
+      "empty": "暂无决策记录。",
+      "saved": "运行策略已保存。"
     }
+  },
+  "tabs": {
+    "runtime": "运行时防护"
+  },
+  "runtime": {
+    "policyTitle": "运行策略",
+    "policyHint": "每次工具调用执行前都会经过该策略与风险评估。",
+    "readOnly": "只读初始接触",
+    "readOnlyHint": "首次接触未知目标时禁止 shell 与写操作工具。",
+    "failClosed": "失效即拒绝（fail-closed）",
+    "failClosedHint": "风险评估失败时拒绝高风险操作，而不是放行。",
+    "engine": "风险信号引擎",
+    "engineHint": "综合评估命令、IOC、启用规则与凭据暴露等多重信号。",
+    "risk": "风险等级",
+    "decision": "处置",
+    "tool": "工具",
+    "reason": "依据",
+    "task": "任务",
+    "time": "时间",
+    "empty": "暂无决策记录。",
+    "saved": "运行策略已保存。"
   }
 }

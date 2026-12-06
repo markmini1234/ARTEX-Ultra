@@ -3866,7 +3866,8 @@
       "sources": "ソース",
       "imports": "インポート",
       "rules": "ルール",
-      "indicators": "IOC"
+      "indicators": "IOC",
+      "runtime": "実行時ガード"
     },
     "sources": {
       "name": "名前",
@@ -3931,6 +3932,45 @@
       "validUntil": "有効期限",
       "status": "状態",
       "empty": "IOC はありません。"
+    },
+    "runtime": {
+      "policyTitle": "実行ポリシー",
+      "policyHint": "ツール呼び出しは実行前にこのポリシーとリスク評価を通過します。",
+      "readOnly": "読み取り専用の初回接触",
+      "readOnlyHint": "未知の対象への初回接触ではシェルと書き込みツールを禁止します。",
+      "failClosed": "失敗時に拒否（fail-closed）",
+      "failClosedHint": "リスク評価が失敗した場合、高リスク操作は許可せず拒否します。",
+      "engine": "リスク信号エンジン",
+      "engineHint": "コマンド・IOC・有効なルール・資格情報の露出をまとめて評価します。",
+      "risk": "リスク",
+      "decision": "判定",
+      "tool": "ツール",
+      "reason": "根拠",
+      "task": "タスク",
+      "time": "日時",
+      "empty": "記録された判定はまだありません。",
+      "saved": "実行ポリシーを保存しました。"
     }
+  },
+  "tabs": {
+    "runtime": "実行時ガード"
+  },
+  "runtime": {
+    "policyTitle": "実行ポリシー",
+    "policyHint": "ツール呼び出しは実行前にこのポリシーとリスク評価を通過します。",
+    "readOnly": "読み取り専用の初回接触",
+    "readOnlyHint": "未知の対象への初回接触ではシェルと書き込みツールを禁止します。",
+    "failClosed": "失敗時に拒否（fail-closed）",
+    "failClosedHint": "リスク評価が失敗した場合、高リスク操作は許可せず拒否します。",
+    "engine": "リスク信号エンジン",
+    "engineHint": "コマンド・IOC・有効なルール・資格情報の露出をまとめて評価します。",
+    "risk": "リスク",
+    "decision": "判定",
+    "tool": "ツール",
+    "reason": "根拠",
+    "task": "タスク",
+    "time": "日時",
+    "empty": "記録された判定はまだありません。",
+    "saved": "実行ポリシーを保存しました。"
   }
 }

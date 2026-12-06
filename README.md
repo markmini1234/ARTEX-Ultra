@@ -47,10 +47,12 @@ ARTEX Ultra is the result of a security-evolution program. Phase 0 audited the e
 - **Threat-intelligence hub (C01, shipped)** — register feeds with their license and trust level, import detection content into a quarantine area, normalize and validate it once at the boundary, keep every rule body as an immutable version, and require an explicit approval before a rule can become `active`. Detection rules never jump from import straight to production, and rolling back appends a new version instead of rewriting history.
 - **Sigma as the first rule format** — the parser rejects malformed or empty documents with a reason that stays attached to the quarantined copy. Invalid content never reaches the rule table.
 - **IOC normalization** — IPv4/IPv6, domain, URL and file-hash indicators are canonicalized and deduplicated on a hash of the normalized value, so the same indicator imported twice refreshes instead of duplicating.
-- **Policy gate reuse (design)** — every tool call already funnels through the `guard`/`intercept` pre-tool hook, with a human-approval primitive (`allow` / `deny` / `ask`) and an LLM fallback judge. Ultra's anti-honeypot and indicator checks are designed to enter that same decision point rather than add a second, competing gate. See the ADRs.
-- **Auditable by default** — imports, promotions, approvals, rollbacks and indicator changes record who did it and when. The single-admin model is stated explicitly rather than hidden behind a spoofable header.
+- **Runtime risk guard (C02, shipped)** — every tool call is assessed before it runs. Signals from the command text (credential reads, env dumps, exfil shapes, history cleanup), active IOCs, active detection rules and declared-scope drift are combined into one explainable verdict with a confidence score. A single weak signal never blocks; corroboration escalates to `restrict` / `pause` / `quarantine`.
+- **Credential isolation (shipped)** — secret-bearing environment variables (`*_KEY`, `*_TOKEN`, `*_SECRET`, `*_PASSWORD`, the LLM keys, the DB DSN) are removed from the process environment at startup, so a target-induced `env` / `printenv` in the agent's shell cannot read them. The application still resolves its own configuration through a vault.
+- **Read-only first contact and fail-closed (shipped)** — an operator toggle forbids shell and write tools on first contact with an unknown target, and a broken assessment refuses high-risk calls instead of allowing them.
+- **Auditable by default** — imports, promotions, approvals, rollbacks, indicator changes and every risk verdict record who did it and when. The single-admin model is stated explicitly rather than hidden behind a spoofable header.
 
-Phase 0 also produced the current-state audit and gap analysis that the rest of the program is sequenced against: runtime guardrails (C02), unified behaviour audit (C03), an isolated lab (C04), detection validation (C05) and the approval-gated evolution loop (C06). Those are tracked, not claimed as shipped.
+Phase 0 also produced the current-state audit and gap analysis the rest of the program is sequenced against. Still tracked, not claimed as shipped: unified behaviour audit (C03), an isolated lab (C04), detection validation (C05) and the approval-gated evolution loop (C06).
 
 ### Screens
 
@@ -79,6 +81,11 @@ Real captures of the shipped page (System → Threat intel), taken against a loc
 <p align="center">
   <img src="screenshots/en/indicators.png" width="900" alt="Normalized IOC list with type, confidence and validity"><br>
   <sub><b>Indicators</b> — IPv4/IPv6, domain, URL and file-hash IOCs are normalized and deduplicated on a hash of the canonical value, with per-indicator confidence and validity.</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/en/runtime-guard.png" width="900" alt="Runtime guard policy and risk decision log"><br>
+  <sub><b>Runtime guard</b> — the policy switches and the decision log. Each row shows the risk level, the disposition (<code>allow</code> / <code>restrict</code> / <code>pause</code> / <code>quarantine</code>), the tool, the contributing signals and their confidence, so a blocked call can be explained rather than just refused.</sub>
 </p>
 
 ---

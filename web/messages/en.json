@@ -3866,7 +3866,8 @@
       "sources": "Sources",
       "imports": "Imports",
       "rules": "Rules",
-      "indicators": "Indicators"
+      "indicators": "Indicators",
+      "runtime": "Runtime guard"
     },
     "sources": {
       "name": "Name",
@@ -3931,6 +3932,45 @@
       "validUntil": "Valid until",
       "status": "Status",
       "empty": "No indicators yet."
+    },
+    "runtime": {
+      "policyTitle": "Runtime policy",
+      "policyHint": "Every tool call is checked against this policy and the risk assessment before it runs.",
+      "readOnly": "Read-only first contact",
+      "readOnlyHint": "Forbids shell and write tools on first contact with an unknown target.",
+      "failClosed": "Fail closed",
+      "failClosedHint": "If the risk assessment fails, high-risk actions are refused instead of allowed.",
+      "engine": "Risk signal engine",
+      "engineHint": "Evaluates command, IOC, active-rule and credential-exposure signals together.",
+      "risk": "Risk",
+      "decision": "Decision",
+      "tool": "Tool",
+      "reason": "Reason",
+      "task": "Task",
+      "time": "Time",
+      "empty": "No decisions recorded yet.",
+      "saved": "Runtime policy saved."
     }
+  },
+  "tabs": {
+    "runtime": "Runtime guard"
+  },
+  "runtime": {
+    "policyTitle": "Runtime policy",
+    "policyHint": "Every tool call is checked against this policy and the risk assessment before it runs.",
+    "readOnly": "Read-only first contact",
+    "readOnlyHint": "Forbids shell and write tools on first contact with an unknown target.",
+    "failClosed": "Fail closed",
+    "failClosedHint": "If the risk assessment fails, high-risk actions are refused instead of allowed.",
+    "engine": "Risk signal engine",
+    "engineHint": "Evaluates command, IOC, active-rule and credential-exposure signals together.",
+    "risk": "Risk",
+    "decision": "Decision",
+    "tool": "Tool",
+    "reason": "Reason",
+    "task": "Task",
+    "time": "Time",
+    "empty": "No decisions recorded yet.",
+    "saved": "Runtime policy saved."
   }
 }
