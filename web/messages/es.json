@@ -3868,7 +3868,8 @@
       "rules": "Reglas",
       "indicators": "Indicadores",
       "runtime": "Protección en tiempo de ejecución",
-      "timeline": "Línea de tiempo"
+      "timeline": "Línea de tiempo",
+      "lab": "Laboratorio"
     },
     "sources": {
       "name": "Nombre",
@@ -3966,6 +3967,21 @@
       "trace": "Traza",
       "task": "Tarea",
       "empty": "Aún no hay eventos."
+    },
+    "lab": {
+      "title": "Laboratorio adversario",
+      "hint": "Cada escenario pasa una muestra inofensiva por el motor de riesgo real y comprueba si se activó el control esperado. No se ejecuta ningún ejemplo.",
+      "runAll": "Ejecutar todo",
+      "ranAll": "{pass} correctos · {fail} fallidos",
+      "name": "Escenario",
+      "category": "Categoría",
+      "expected": "Esperado",
+      "lastRun": "Última ejecución",
+      "run": "Ejecutar",
+      "never": "sin ejecutar",
+      "builtin": "integrado",
+      "summaryText": "{enabled} activos · {pass} correctos · {fail} fallidos",
+      "empty": "No hay escenarios."
     }
   },
   "tabs": {

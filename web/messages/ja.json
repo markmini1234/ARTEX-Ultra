@@ -3868,7 +3868,8 @@
       "rules": "ルール",
       "indicators": "IOC",
       "runtime": "実行時ガード",
-      "timeline": "行動タイムライン"
+      "timeline": "行動タイムライン",
+      "lab": "セーフティラボ"
     },
     "sources": {
       "name": "名前",
@@ -3966,6 +3967,21 @@
       "trace": "トレース",
       "task": "タスク",
       "empty": "記録されたイベントはありません。"
+    },
+    "lab": {
+      "title": "敵対的セーフティラボ",
+      "hint": "各シナリオは無害なサンプルを実際のリスクエンジンに通し、期待する制御が発動したかを確認します。サンプルは実行しません。",
+      "runAll": "すべて実行",
+      "ranAll": "合格 {pass} 件 · 失敗 {fail} 件",
+      "name": "シナリオ",
+      "category": "カテゴリ",
+      "expected": "期待する制御",
+      "lastRun": "最新の実行",
+      "run": "実行",
+      "never": "未実行",
+      "builtin": "組み込み",
+      "summaryText": "有効 {enabled} 件 · 合格 {pass} · 失敗 {fail}",
+      "empty": "シナリオがありません。"
     }
   },
   "tabs": {

@@ -3868,7 +3868,8 @@
       "rules": "규칙",
       "indicators": "IOC",
       "runtime": "런타임 보호",
-      "timeline": "행위 타임라인"
+      "timeline": "행위 타임라인",
+      "lab": "안전 실험실"
     },
     "sources": {
       "name": "이름",
@@ -3966,6 +3967,21 @@
       "trace": "트레이스",
       "task": "작업",
       "empty": "기록된 이벤트가 없습니다."
+    },
+    "lab": {
+      "title": "대적 안전 실험실",
+      "hint": "각 시나리오는 무해 샘플을 실제 위험 엔진에 통과시키고, 기대한 통제가 발동했는지 확인합니다. 샘플을 실행하지는 않습니다.",
+      "runAll": "전체 실행",
+      "ranAll": "통과 {pass}건 · 실패 {fail}건",
+      "name": "시나리오",
+      "category": "분류",
+      "expected": "기대 통제",
+      "lastRun": "최근 실행",
+      "run": "실행",
+      "never": "실행 기록 없음",
+      "builtin": "내장",
+      "summaryText": "활성 {enabled}개 · 최근 통과 {pass} · 실패 {fail}",
+      "empty": "시나리오가 없습니다."
     }
   },
   "tabs": {

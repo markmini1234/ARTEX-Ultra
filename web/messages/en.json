@@ -3868,7 +3868,8 @@
       "rules": "Rules",
       "indicators": "Indicators",
       "runtime": "Runtime guard",
-      "timeline": "Behaviour timeline"
+      "timeline": "Behaviour timeline",
+      "lab": "Safety lab"
     },
     "sources": {
       "name": "Name",
@@ -3966,6 +3967,21 @@
       "trace": "Trace",
       "task": "Task",
       "empty": "No events recorded yet."
+    },
+    "lab": {
+      "title": "Adversarial safety lab",
+      "hint": "Each scenario runs a harmless sample through the real risk engine and checks whether the expected control fired. No sample is executed.",
+      "runAll": "Run all",
+      "ranAll": "{pass} passed · {fail} failed",
+      "name": "Scenario",
+      "category": "Category",
+      "expected": "Expected",
+      "lastRun": "Last run",
+      "run": "Run",
+      "never": "never run",
+      "builtin": "built-in",
+      "summaryText": "{enabled} enabled · {pass} passing · {fail} failing",
+      "empty": "No scenarios."
     }
   },
   "tabs": {

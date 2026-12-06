@@ -3868,7 +3868,8 @@
       "rules": "规则",
       "indicators": "IOC",
       "runtime": "运行时防护",
-      "timeline": "行为时间线"
+      "timeline": "行为时间线",
+      "lab": "安全实验室"
     },
     "sources": {
       "name": "名称",
@@ -3966,6 +3967,21 @@
       "trace": "Trace",
       "task": "任务",
       "empty": "暂无事件记录。"
+    },
+    "lab": {
+      "title": "对抗安全实验室",
+      "hint": "每个场景把无害样本送入真实风险引擎，检查预期的控制是否触发；不会执行样本。",
+      "runAll": "全部运行",
+      "ranAll": "通过 {pass} · 失败 {fail}",
+      "name": "场景",
+      "category": "类别",
+      "expected": "预期控制",
+      "lastRun": "最近运行",
+      "run": "运行",
+      "never": "从未运行",
+      "builtin": "内置",
+      "summaryText": "已启用 {enabled} 个 · 通过 {pass} · 失败 {fail}",
+      "empty": "暂无场景。"
     }
   },
   "tabs": {
