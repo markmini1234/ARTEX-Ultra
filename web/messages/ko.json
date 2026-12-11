@@ -1655,7 +1655,9 @@
       "colType": "유형",
       "colPattern": "패턴",
       "colAction": "처리",
-      "colEnabled": "활성화"
+      "colEnabled": "활성화",
+      "expiresAt": "만료 시각",
+      "expired": "만료됨 — 더 이상 적용되지 않습니다"
     },
     "target": {
       "tool_name": "도구 이름",
@@ -1701,7 +1703,10 @@
       "enableRule": "이 규칙 사용",
       "cancel": "취소",
       "saving": "저장 중…",
-      "save": "저장"
+      "save": "저장",
+      "expiresAt": "만료 시각 (선택)",
+      "expiresAtHint": "비워 두면 만료되지 않습니다. 이 시각이 지나면 규칙은 즉시 매칭을 멈추고 기록은 이력으로 남습니다.",
+      "clearExpiry": "지우기"
     },
     "toast": {
       "ruleUpdated": "규칙을 수정했습니다",
@@ -1807,7 +1812,10 @@
       "enableRule": "이 규칙 사용",
       "cancel": "취소",
       "saving": "저장 중…",
-      "save": "저장"
+      "save": "저장",
+      "expiresAt": "만료 시각 (선택)",
+      "expiresAtHint": "비워 두면 만료되지 않습니다. 이 시각이 지나면 규칙은 즉시 매칭을 멈춥니다.",
+      "clearExpiry": "지우기"
     },
     "toast": {
       "loadFailed": "자산 차단 규칙을 불러오지 못했습니다",
@@ -1817,7 +1825,9 @@
       "contentRequired": "대조 내용을 입력하세요",
       "cidrInvalid": "CIDR 형식이 올바르지 않습니다. 192.168.0.0/16 형태로 입력하세요"
     },
-    "deleteConfirm": "자산 차단 규칙 「{pattern}」을(를) 삭제하시겠습니까?"
+    "deleteConfirm": "자산 차단 규칙 「{pattern}」을(를) 삭제하시겠습니까?",
+    "expiresAt": "만료 시각",
+    "expired": "만료됨 — 더 이상 적용되지 않습니다"
   },
   "scopeEditor": {
     "defaultLabel": "자산 범위",

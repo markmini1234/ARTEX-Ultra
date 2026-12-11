@@ -545,7 +545,11 @@ func (i *Interceptor) Match(toolName string, input []byte) (Decision, bool) {
 	if len(rules) == 0 {
 		return Decision{}, false
 	}
+	now := time.Now()
 	for _, r := range rules {
+		if r.ExpiresAt != nil && !r.ExpiresAt.After(now) {
+			continue
+		}
 		if ruleMatches(r, toolName, input) {
 			msg := r.Message
 			if msg == "" {

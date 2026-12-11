@@ -1655,7 +1655,9 @@
       "colType": "Tipo",
       "colPattern": "Patrón",
       "colAction": "Acción",
-      "colEnabled": "Habilitada"
+      "colEnabled": "Habilitada",
+      "expiresAt": "Caduca",
+      "expired": "Caducada: ya no se aplica"
     },
     "target": {
       "tool_name": "Nombre de la herramienta",
@@ -1701,7 +1703,10 @@
       "enableRule": "Habilitar esta regla",
       "cancel": "Cancelar",
       "saving": "Guardando…",
-      "save": "Guardar"
+      "save": "Guardar",
+      "expiresAt": "Caduca el (opcional)",
+      "expiresAtHint": "Déjelo vacío para que no caduque. Al pasar la fecha, la regla deja de coincidir de inmediato; el registro se conserva.",
+      "clearExpiry": "Borrar"
     },
     "toast": {
       "ruleUpdated": "Regla actualizada",
@@ -1807,7 +1812,10 @@
       "enableRule": "Activar esta regla",
       "cancel": "Cancelar",
       "saving": "Guardando…",
-      "save": "Guardar"
+      "save": "Guardar",
+      "expiresAt": "Caduca el (opcional)",
+      "expiresAtHint": "Déjelo vacío para que no caduque. Al pasar la fecha, la regla deja de coincidir de inmediato.",
+      "clearExpiry": "Borrar"
     },
     "toast": {
       "loadFailed": "No se pudieron cargar las reglas de bloqueo de activos",
@@ -1817,7 +1825,9 @@
       "contentRequired": "Introduzca el contenido de coincidencia",
       "cidrInvalid": "Formato CIDR no válido. Introdúzcalo como 192.168.0.0/16"
     },
-    "deleteConfirm": "¿Eliminar la regla de bloqueo de activos \"{pattern}\"?"
+    "deleteConfirm": "¿Eliminar la regla de bloqueo de activos \"{pattern}\"?",
+    "expiresAt": "Caduca",
+    "expired": "Caducada: ya no se aplica"
   },
   "scopeEditor": {
     "defaultLabel": "Alcance de activos",

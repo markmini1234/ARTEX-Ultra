@@ -1655,7 +1655,9 @@
       "colType": "类型",
       "colPattern": "模式",
       "colAction": "策略",
-      "colEnabled": "启用"
+      "colEnabled": "启用",
+      "expiresAt": "到期时间",
+      "expired": "已过期，不再生效"
     },
     "target": {
       "tool_name": "工具名",
@@ -1701,7 +1703,10 @@
       "enableRule": "启用此规则",
       "cancel": "取消",
       "saving": "保存中…",
-      "save": "保存"
+      "save": "保存",
+      "expiresAt": "到期时间（可选）",
+      "expiresAtHint": "留空表示永不过期。到期后规则立即停止匹配，记录仍保留用于追溯。",
+      "clearExpiry": "清除"
     },
     "toast": {
       "ruleUpdated": "规则已更新",
@@ -1807,7 +1812,10 @@
       "enableRule": "启用此规则",
       "cancel": "取消",
       "saving": "保存中…",
-      "save": "保存"
+      "save": "保存",
+      "expiresAt": "到期时间（可选）",
+      "expiresAtHint": "留空表示永不过期。到期后规则立即停止匹配。",
+      "clearExpiry": "清除"
     },
     "toast": {
       "loadFailed": "加载资产拦截规则失败",
@@ -1817,7 +1825,9 @@
       "contentRequired": "匹配内容不能为空",
       "cidrInvalid": "CIDR 格式无效，形如 192.168.0.0/16"
     },
-    "deleteConfirm": "确定删除资产拦截规则「{pattern}」？"
+    "deleteConfirm": "确定删除资产拦截规则「{pattern}」？",
+    "expiresAt": "到期时间",
+    "expired": "已过期，不再生效"
   },
   "scopeEditor": {
     "defaultLabel": "资产范围",

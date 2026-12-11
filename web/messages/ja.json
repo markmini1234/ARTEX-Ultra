@@ -1655,7 +1655,9 @@
       "colType": "種類",
       "colPattern": "パターン",
       "colAction": "処理",
-      "colEnabled": "有効"
+      "colEnabled": "有効",
+      "expiresAt": "有効期限",
+      "expired": "期限切れ（適用されません）"
     },
     "target": {
       "tool_name": "ツール名",
@@ -1701,7 +1703,10 @@
       "enableRule": "このルールを使用",
       "cancel": "キャンセル",
       "saving": "保存中…",
-      "save": "保存"
+      "save": "保存",
+      "expiresAt": "有効期限（任意）",
+      "expiresAtHint": "空欄なら無期限。期限を過ぎると即座に一致しなくなり、記録は履歴として残ります。",
+      "clearExpiry": "クリア"
     },
     "toast": {
       "ruleUpdated": "ルールを更新しました",
@@ -1807,7 +1812,10 @@
       "enableRule": "このルールを使用",
       "cancel": "キャンセル",
       "saving": "保存中…",
-      "save": "保存"
+      "save": "保存",
+      "expiresAt": "有効期限（任意）",
+      "expiresAtHint": "空欄なら無期限。期限を過ぎると即座に一致しなくなります。",
+      "clearExpiry": "クリア"
     },
     "toast": {
       "loadFailed": "資産ブロックのルールを読み込めませんでした",
@@ -1817,7 +1825,9 @@
       "contentRequired": "照合内容を入力してください",
       "cidrInvalid": "CIDR の形式が正しくありません。192.168.0.0/16 の形式で入力してください"
     },
-    "deleteConfirm": "資産ブロックルール「{pattern}」を削除しますか?"
+    "deleteConfirm": "資産ブロックルール「{pattern}」を削除しますか?",
+    "expiresAt": "有効期限",
+    "expired": "期限切れ（適用されません）"
   },
   "scopeEditor": {
     "defaultLabel": "資産スコープ",

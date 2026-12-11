@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/Autumn-27/artex/db"
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" driver used below
@@ -60,5 +61,27 @@ func TestMatchNoMatchWhenNoRulesConfigured(t *testing.T) {
 
 	if matched {
 		t.Fatalf("an empty, successfully-loaded rule set must not match anything, got %+v", dec)
+	}
+}
+
+// An exception (allow) rule past its expiry must stop matching immediately even
+// while the rule cache is still warm, so an approved one-off bypass cannot
+// outlive the window the operator granted.
+func TestMatchSkipsExpiredRule(t *testing.T) {
+	past := time.Now().Add(-time.Minute)
+	future := time.Now().Add(time.Hour)
+	i := &Interceptor{pending: newPendingManager(), cached: []compiledRule{
+		{InterceptRule: db.InterceptRule{ID: 1, Name: "expired allow", Enabled: true, MatchTarget: "tool_name", MatchType: "string", Pattern: "Bash", Action: "allow", ExpiresAt: &past}},
+	}}
+	if dec, matched := i.Match("Bash", []byte(`{"command":"id"}`)); matched {
+		t.Fatalf("expired rule still matched: %+v", dec)
+	}
+
+	i.cached = []compiledRule{
+		{InterceptRule: db.InterceptRule{ID: 2, Name: "live allow", Enabled: true, MatchTarget: "tool_name", MatchType: "string", Pattern: "Bash", Action: "allow", ExpiresAt: &future}},
+	}
+	dec, matched := i.Match("Bash", []byte(`{"command":"id"}`))
+	if !matched || dec.Action != "allow" {
+		t.Fatalf("unexpired rule should match: matched=%v dec=%+v", matched, dec)
 	}
 }

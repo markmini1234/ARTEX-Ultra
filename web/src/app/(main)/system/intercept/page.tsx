@@ -103,6 +103,9 @@ type RuleForm = {
   timeout_enabled: boolean;
   timeout_seconds: number;
   timeout_action: "deny" | "allow";
+  // Empty string = no expiry. The input is a local datetime; converted to ISO
+  // on submit so the server stores an absolute instant.
+  expires_at: string;
 };
 
 const defaultForm = (): RuleForm => ({
@@ -117,7 +120,26 @@ const defaultForm = (): RuleForm => ({
   timeout_enabled: true,
   timeout_seconds: 60,
   timeout_action: "deny",
+  expires_at: "",
 });
+
+// toLocalInput renders an ISO timestamp as the value a datetime-local input
+// accepts (local wall clock, minute precision).
+function toLocalInput(iso?: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// expiresPayload converts the form's local datetime into the ISO instant sent to
+// the API, or null when the operator left it empty.
+function expiresPayload(v: string): string | null {
+  if (!v) return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
 
 // ---- small components ----
 
@@ -131,11 +153,12 @@ function ActionBadge({ action, label }: { action: InterceptAction; label: string
   );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
       <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{label}</Label>
       {children}
+      {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -502,6 +525,7 @@ export default function InterceptPage() {
       timeout_enabled: rule.timeout_enabled,
       timeout_seconds: rule.timeout_seconds,
       timeout_action: rule.timeout_action,
+      expires_at: toLocalInput(rule.expires_at),
     });
     setRegexErr("");
     setOpen(true);
@@ -522,11 +546,12 @@ export default function InterceptPage() {
     }
     setSaving(true);
     try {
+      const payload = { ...form, expires_at: expiresPayload(form.expires_at) };
       if (editing) {
-        await api.updateInterceptRule(editing.id, form);
+        await api.updateInterceptRule(editing.id, payload);
         toast.success(t("toast.ruleUpdated"));
       } else {
-        await api.createInterceptRule(form);
+        await api.createInterceptRule(payload);
         toast.success(t("toast.ruleCreated"));
       }
       setOpen(false);
@@ -718,7 +743,22 @@ export default function InterceptPage() {
                         <TableCell>
                           <span className="font-mono text-xs tabular-nums">{rule.priority}</span>
                         </TableCell>
-                        <TableCell className="font-medium text-sm">{builtinLabels.ruleName(rule.name)}</TableCell>
+                        <TableCell className="font-medium text-sm">
+                          <div>{builtinLabels.ruleName(rule.name)}</div>
+                          {rule.expires_at && (
+                            <div
+                              className={
+                                new Date(rule.expires_at).getTime() <= Date.now()
+                                  ? "text-[11px] text-destructive"
+                                  : "text-[11px] text-muted-foreground"
+                              }
+                            >
+                              {new Date(rule.expires_at).getTime() <= Date.now()
+                                ? t("rules.expired")
+                                : t("rules.expiresAt", { at: new Date(rule.expires_at).toLocaleString() })}
+                            </div>
+                          )}
+                        </TableCell>
                         <TableCell>
                           <span className="text-xs text-muted-foreground">
                             {rule.match_target === "tool_name" ? t("target.tool_name") : t("target.tool_input")}
@@ -908,6 +948,24 @@ export default function InterceptPage() {
                 )}
               </>
             )}
+
+            <Separator />
+
+            <Field label={t("editor.expiresAt")} hint={t("editor.expiresAtHint")}>
+              <div className="flex items-center gap-2">
+                <Input
+                  type="datetime-local"
+                  className="flex-1"
+                  value={form.expires_at}
+                  onChange={(e) => set({ expires_at: e.target.value })}
+                />
+                {form.expires_at && (
+                  <Button type="button" variant="ghost" size="sm" onClick={() => set({ expires_at: "" })}>
+                    {t("editor.clearExpiry")}
+                  </Button>
+                )}
+              </div>
+            </Field>
 
             <Separator />
 

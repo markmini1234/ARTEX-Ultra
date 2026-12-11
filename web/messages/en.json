@@ -1655,7 +1655,9 @@
       "colType": "Type",
       "colPattern": "Pattern",
       "colAction": "Action",
-      "colEnabled": "Enabled"
+      "colEnabled": "Enabled",
+      "expiresAt": "Expires",
+      "expired": "Expired — no longer matches"
     },
     "target": {
       "tool_name": "Tool name",
@@ -1701,7 +1703,10 @@
       "enableRule": "Enable this rule",
       "cancel": "Cancel",
       "saving": "Saving…",
-      "save": "Save"
+      "save": "Save",
+      "expiresAt": "Expires at (optional)",
+      "expiresAtHint": "Leave empty for no expiry. Once this time passes the rule stops matching immediately; the row stays for history.",
+      "clearExpiry": "Clear"
     },
     "toast": {
       "ruleUpdated": "Rule updated",
@@ -1807,7 +1812,10 @@
       "enableRule": "Enable this rule",
       "cancel": "Cancel",
       "saving": "Saving…",
-      "save": "Save"
+      "save": "Save",
+      "expiresAt": "Expires at (optional)",
+      "expiresAtHint": "Leave empty for no expiry. Once this time passes the rule stops matching immediately.",
+      "clearExpiry": "Clear"
     },
     "toast": {
       "loadFailed": "Failed to load asset blocking rules",
@@ -1817,7 +1825,9 @@
       "contentRequired": "Enter the match content",
       "cidrInvalid": "Invalid CIDR format. Enter it like 192.168.0.0/16"
     },
-    "deleteConfirm": "Delete asset blocking rule \"{pattern}\"?"
+    "deleteConfirm": "Delete asset blocking rule \"{pattern}\"?",
+    "expiresAt": "Expires",
+    "expired": "Expired — no longer matches"
   },
   "scopeEditor": {
     "defaultLabel": "Asset scope",
