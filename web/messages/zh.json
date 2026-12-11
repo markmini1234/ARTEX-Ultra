@@ -160,7 +160,7 @@
       "system": "系统"
     },
     "item": {
-      "agents": "Agent",
+      "agents": "智能体",
       "approvals": "审批记录",
       "asset-intercept": "资产拦截",
       "assets": "资产",
@@ -175,7 +175,7 @@
       "mcp": "MCP",
       "notify": "通知推送",
       "settings": "系统配置",
-      "skills": "Skill",
+      "skills": "技能",
       "sync": "资产同步",
       "tasks": "任务",
       "tools": "工具",
@@ -227,14 +227,14 @@
     }
   },
   "notFound": {
-    "back": "Go back home",
-    "description": "The page you are looking for could not be found.",
-    "title": "Page not found."
+    "back": "返回首页",
+    "description": "您访问的页面不存在。",
+    "title": "页面未找到。"
   },
   "search": {
-    "button": "Search",
-    "empty": "No results found.",
-    "placeholder": "Search dashboards, users, and more…"
+    "button": "搜索",
+    "empty": "未找到结果。",
+    "placeholder": "搜索仪表盘、用户等…"
   },
   "status": {
     "audit": {
@@ -673,7 +673,7 @@
         },
         "source": {
           "auto": "自动",
-          "agent": "Agent",
+          "agent": "智能体",
           "manual": "手动"
         },
         "placeholder": {
@@ -942,7 +942,7 @@
     "modelInputDigest": "模型审查输入 SHA-256",
     "resultRecordedAt": "结果记录时间",
     "toolRequest": "{agent} · 工具请求",
-    "agentFallback": "Agent",
+    "agentFallback": "智能体",
     "viewCommand": "查看命令内容",
     "commandContent": "命令内容",
     "executionResult": "执行结果",
@@ -1175,7 +1175,7 @@
       },
       "detail": {
         "interval": "定时：{msg}",
-        "finding": "finding：{msg}",
+        "finding": "漏洞：{msg}",
         "goal": "目标：{msg}",
         "timeout": "超时：{msg}",
         "taskCreate": "任务创建：{msg}",
@@ -1930,7 +1930,7 @@
     "empty": "（空）"
   },
   "agentsPage": {
-    "title": "Agent",
+    "title": "智能体",
     "subtitle": "内置 Agent 的提示词/配置，以及自定义会话 Agent 的创建与管理",
     "listTitle": "Agent 清单",
     "countTotal": "共 {count} 个",
@@ -2100,7 +2100,7 @@
     "delete": "删除"
   },
   "skillsPage": {
-    "title": "Skill",
+    "title": "技能",
     "subtitle": "技能库 · agentskills.io 规范 · 按 Agent 授权可见",
     "missingCount": "{count} 个未命中调用",
     "missingHint": "Agent 点名调用、但技能库里不存在的 skill。按被点名次数排序。",
@@ -3002,9 +3002,9 @@
       "inShort": "入",
       "cacheShort": "缓",
       "outShort": "出",
-      "inLong": "input",
-      "cacheLong": "cache",
-      "outLong": "output"
+      "inLong": "输入",
+      "cacheLong": "缓存",
+      "outLong": "输出"
     },
     "item": {
       "sourceTask": "来源 #{id}",
@@ -4060,7 +4060,7 @@
       "severity": "严重度",
       "event": "事件",
       "tool": "工具",
-      "trace": "Trace",
+      "trace": "跟踪",
       "task": "任务",
       "empty": "暂无事件记录。"
     },

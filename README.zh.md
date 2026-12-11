@@ -16,6 +16,20 @@ AI 自主渗透测试系统（Go 后端 + Next.js 前端）
 
 ---
 
+## ARTEX Ultra 中文说明
+
+ARTEX Ultra 保留上游的自主多智能体渗透引擎，在它外面加了一层可解释、可审计的安全运行时：
+
+- **问题域覆盖**：范围内每个 HTTP 资产按 9 个问题域（认证、越权、注入、XSS、SSRF、文件/反序列化、业务逻辑、暴露面、服务面）记录「测过/未测」；否定结论也算测过，规划者据此补测缺口。缺失只表示「还没测」，不代表存在漏洞。
+- **运行时护栏**：每次工具调用先过策略门禁；凭据环境隔离、只读首触、fail-closed、出站白名单、主机逃逸信号。
+- **情报与规则**：Sigma / YARA / Suricata / STIX 2.1 先进入隔离区，审批后才生效；规则版本不可变，回滚只追加新版本。
+- **审计与验证**：哈希链行为时间线、脱敏导出、对抗安全实验室、授权检测验证、双人审批、Ed25519 签名发布与回归门禁。
+- **中文界面**：登录后进入「系统 → 设置 → 显示语言」选择「中文」即可；语言切换同时作用于界面、报告、摘要和对话回复。
+
+完整功能与英文说明见 [README.md](README.md)；安全演进设计见 [`docs/security-evolution/`](docs/security-evolution/)。
+
+---
+
 ## 截图预览
 
 > 完整交互见[在线 Demo](https://artex-demo.vercel.app/)。
@@ -222,6 +236,8 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 
 **LLM**：`export ANTHROPIC_API_KEY=sk-...`（或 `OPENAI_API_KEY`），也可在 UI 的「LLM 配置」页填写。
 可选：`ARTEX_LLM_PROVIDER` / `ARTEX_LLM_MODEL` / `ARTEX_LLM_BASE_URL` / `ARTEX_LLM_PROXY`。
+
+**界面与输出语言**：默认英文。登录后进入「系统 → 设置 → 显示语言」可切换 **中文**、韩文、西班牙文、日文；切换后界面文案、任务报告、摘要与对话回复一起切换（智能体内部推理语言不变）。如需**开箱即中文**的部署：构建前端时设 `NEXT_PUBLIC_LOCALE=zh`（决定首屏静态 HTML 语言），并设 `ARTEX_LANG=zh`（决定服务端默认输出语言与后端提示文案）；运行期用户仍可在设置中覆盖。
 
 **并发**：每个任务的 work agent 数在「系统设置」里配置（默认 3）。
 

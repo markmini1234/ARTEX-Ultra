@@ -37,6 +37,7 @@ Known gaps are tracked rather than glossed over: per-task kernel-level sandboxin
 
 ### Localization (i18n)
 
+- **Chinese UI strings completed.** Page-not-found, search, agent/skill navigation and token labels now render in Chinese instead of falling back to English, and the Chinese README gained an ARTEX Ultra overview plus the `NEXT_PUBLIC_LOCALE=zh` / `ARTEX_LANG=zh` recipe for a Chinese-first build.
 - **Server console logs and the startup banner are now always English,** regardless of the display language, and a test fails if a non-ASCII message enters a log call. Runtime values such as model-written text and target names are printed as they are.
 - **Built-in block rules, asset rule notes, and tool descriptions now follow the display language.** A value is translated only while it still matches its DB seed text, so user edits stay as written, and the text sent to the model is unchanged.
 - **Added Spanish documentation.** Translated `README.es.md` from the English README into natural Spanish and added a Spanish link to the language navigation of all five READMEs (English, Korean, Chinese, Spanish, Japanese). Code, commands, payloads, URLs and identifiers are preserved; only descriptive text is translated.

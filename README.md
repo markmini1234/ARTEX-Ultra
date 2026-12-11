@@ -243,6 +243,8 @@ Upstream provides several methods: an install script (`./install.sh`), precompil
 
 **Output language:** this edition forces user-facing output into the selected language (English by default) via a small, code-fixed directive appended to each role's system prompt (it does not translate the reasoning body). Switch languages in Settings, or adapt that directive in `agent/prompt.go` (`langDirective`).
 
+**Chinese-first deployment:** build the frontend with `NEXT_PUBLIC_LOCALE=zh` (initial static HTML language) and set `ARTEX_LANG=zh` (server default for agent output and backend messages). The UI, reports, summaries and chat replies start in Chinese, and users can still switch languages in Settings at runtime.
+
 **Concurrency:** the number of worker agents spawned per task is adjustable under "System settings" (default 3).
 
 **Common flags:** `./start.sh -addr :8787 -proxy :8788` — `-addr` is the frontend and API, `-proxy` is the traffic-recording proxy port. `-addr` defaults to `127.0.0.1:8787` (local connections only); pass an explicit bind address such as `:8787` to serve other machines (see "First-run protection" below).
