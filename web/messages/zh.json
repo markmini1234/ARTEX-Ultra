@@ -181,7 +181,49 @@
       "tools": "工具",
       "traffic": "流量",
       "workspace": "工作空间",
-      "threat-intel": "情报中心"
+      "threat-intel": "情报中心",
+      "users": "用户与角色"
+    }
+  },
+  "usersPage": {
+    "title": "用户与角色",
+    "subtitle": "命名操作账号及各自携带的角色。",
+    "intro": "权限由 API 强制校验，而非只在界面隐藏。增加第二名审批人即可启用双人审批。",
+    "add": "添加用户",
+    "loading": "加载中…",
+    "colUser": "用户",
+    "colRole": "角色",
+    "colEnabled": "启用",
+    "colCreated": "创建时间",
+    "builtin": "内置",
+    "adminOnly": "只有内置 ARTEX 管理员可以管理账号。",
+    "createTitle": "添加用户",
+    "createDesc": "密码将以哈希保存，请通过其他渠道告知。角色在下次请求时生效。",
+    "username": "用户名",
+    "password": "密码",
+    "roleLabel": "角色",
+    "cancel": "取消",
+    "save": "保存",
+    "saving": "保存中…",
+    "created": "用户已创建",
+    "updated": "角色已更新",
+    "deleted": "用户已删除",
+    "deleteConfirm": "删除用户「{name}」？其会话将立即失效。",
+    "resetTitle": "重置 {name} 的密码",
+    "resetDesc": "该账号已有的会话将全部失效。",
+    "newPassword": "新密码",
+    "reset": "重置密码",
+    "passwordReset": "密码已重置",
+    "editTitle": "编辑 {name}",
+    "editDesc": "修改角色本身不会使现有会话失效；下一次请求即按新角色校验。",
+    "role": {
+      "admin": "管理员",
+      "security_admin": "安全管理员",
+      "security_operator": "安全操作员",
+      "approver": "审批人",
+      "operator": "操作员",
+      "auditor": "审计员",
+      "viewer": "只读"
     }
   },
   "notFound": {
@@ -4049,7 +4091,8 @@
       "nextKey": "下一把",
       "rotationsCount": "已轮换 {count} 次",
       "rotateKey": "轮换密钥",
-      "keyRotated": "签名密钥已轮换（当前 {fingerprint}）"
+      "keyRotated": "签名密钥已轮换（当前 {fingerprint}）",
+      "secondApproval": "二次审批"
     }
   },
   "tabs": {

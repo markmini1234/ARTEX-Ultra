@@ -181,7 +181,49 @@
       "tools": "ツール",
       "traffic": "トラフィック",
       "workspace": "ワークスペース",
-      "threat-intel": "脅威インテリジェンス"
+      "threat-intel": "脅威インテリジェンス",
+      "users": "ユーザーとロール"
+    }
+  },
+  "usersPage": {
+    "title": "ユーザーとロール",
+    "subtitle": "名前付きの操作アカウントと、それぞれのロール。",
+    "intro": "ロールは API 側で強制されます。2 人目の承認者を追加すると二者承認が有効になります。",
+    "add": "ユーザー追加",
+    "loading": "読み込み中…",
+    "colUser": "ユーザー",
+    "colRole": "ロール",
+    "colEnabled": "有効",
+    "colCreated": "作成日時",
+    "builtin": "組み込み",
+    "adminOnly": "組み込みの ARTEX 管理者だけがアカウントを管理できます。",
+    "createTitle": "ユーザー追加",
+    "createDesc": "パスワードはハッシュで保存されます。別経路で共有してください。ロールは次のリクエストから適用されます。",
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "roleLabel": "ロール",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "saving": "保存中…",
+    "created": "ユーザーを作成しました",
+    "updated": "ロールを更新しました",
+    "deleted": "ユーザーを削除しました",
+    "deleteConfirm": "ユーザー「{name}」を削除しますか？セッションは即座に無効になります。",
+    "resetTitle": "{name} のパスワードを再設定",
+    "resetDesc": "このアカウントの既存セッションは無効になります。",
+    "newPassword": "新しいパスワード",
+    "reset": "再設定",
+    "passwordReset": "パスワードを再設定しました",
+    "editTitle": "{name} を編集",
+    "editDesc": "ロール変更だけではセッションは無効になりません。次のリクエストから新しいロールで判定されます。",
+    "role": {
+      "admin": "管理者",
+      "security_admin": "セキュリティ管理者",
+      "security_operator": "セキュリティオペレーター",
+      "approver": "承認者",
+      "operator": "オペレーター",
+      "auditor": "監査者",
+      "viewer": "閲覧者"
     }
   },
   "notFound": {
@@ -4049,7 +4091,8 @@
       "nextKey": "次",
       "rotationsCount": "{count} 回ローテーション",
       "rotateKey": "鍵をローテーション",
-      "keyRotated": "署名鍵をローテーションしました（現在 {fingerprint}）"
+      "keyRotated": "署名鍵をローテーションしました（現在 {fingerprint}）",
+      "secondApproval": "2 人目の承認"
     }
   },
   "tabs": {

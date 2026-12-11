@@ -181,7 +181,49 @@
       "tools": "Tools",
       "traffic": "Traffic",
       "workspace": "Workspace",
-      "threat-intel": "Threat intel"
+      "threat-intel": "Threat intel",
+      "users": "Users & roles"
+    }
+  },
+  "usersPage": {
+    "title": "Users & roles",
+    "subtitle": "Named operator accounts and the role each one carries.",
+    "intro": "Roles are enforced by the API, not just hidden in the UI. Add a second approver to turn two-person approval on.",
+    "add": "Add user",
+    "loading": "Loading…",
+    "colUser": "User",
+    "colRole": "Role",
+    "colEnabled": "Enabled",
+    "colCreated": "Created",
+    "builtin": "built-in",
+    "adminOnly": "Only the built-in ARTEX admin can manage accounts.",
+    "createTitle": "Add user",
+    "createDesc": "The password is hashed; share it out of band. Roles take effect on the next request.",
+    "username": "Username",
+    "password": "Password",
+    "roleLabel": "Role",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saving": "Saving…",
+    "created": "User created",
+    "updated": "Role updated",
+    "deleted": "User deleted",
+    "deleteConfirm": "Delete user \"{name}\"? Their sessions stop working immediately.",
+    "resetTitle": "Reset password for {name}",
+    "resetDesc": "The account's outstanding sessions are invalidated.",
+    "newPassword": "New password",
+    "reset": "Reset password",
+    "passwordReset": "Password reset",
+    "editTitle": "Edit {name}",
+    "editDesc": "Changing the role does not invalidate the session by itself; the next request uses the new role.",
+    "role": {
+      "admin": "Admin",
+      "security_admin": "Security admin",
+      "security_operator": "Security operator",
+      "approver": "Approver",
+      "operator": "Operator",
+      "auditor": "Auditor",
+      "viewer": "Viewer"
     }
   },
   "notFound": {
@@ -4049,7 +4091,8 @@
       "nextKey": "Next",
       "rotationsCount": "{count} rotations",
       "rotateKey": "Rotate key",
-      "keyRotated": "Signing key rotated (now {fingerprint})"
+      "keyRotated": "Signing key rotated (now {fingerprint})",
+      "secondApproval": "Second approval"
     }
   },
   "tabs": {

@@ -117,13 +117,22 @@ func randomToken(n int) (string, error) {
 	return string(buf), nil
 }
 
-// signJWT issues a 7-day HS256 token for user ARTEX.
-func signJWT(key []byte) (string, error) {
-	return jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
-		Subject:   "ARTEX",
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(jwtTTL)),
-		IssuedAt:  jwt.NewNumericDate(time.Now()),
+// signJWTAs issues a 7-day HS256 token for a named account. The role claim is
+// informational; authorization re-reads the account so a demotion or disable
+// takes effect on the next request instead of at token expiry.
+func signJWTAs(key []byte, username, role string) (string, error) {
+	return jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"sub":  username,
+		"role": role,
+		"exp":  jwt.NewNumericDate(time.Now().Add(jwtTTL)),
+		"iat":  jwt.NewNumericDate(time.Now()),
 	}).SignedString(key)
+}
+
+// signJWT issues a legacy token for the built-in ARTEX admin. Kept for callers
+// (and tests) that authenticate the single-admin account directly.
+func signJWT(key []byte) (string, error) {
+	return signJWTAs(key, "ARTEX", "admin")
 }
 
 // verifyJWT returns true when tokenStr is a valid, non-expired HS256 token.
@@ -209,24 +218,57 @@ func (s *Server) reloadPassHash() (string, error) {
 	return h, nil
 }
 
-// verifyToken validates tok against the key derived from the current password
-// hash. On failure it refreshes the cached hash once and retries, so an
-// out-of-process password reset takes effect without a restart.
-func (s *Server) verifyToken(tok string) bool {
+// identityForToken validates tok and resolves the account it belongs to. Named
+// users are re-read on every request so a disabled account or changed role is
+// honoured immediately; their token is signed with a key derived from their own
+// password hash, so a password reset also invalidates outstanding sessions.
+func (s *Server) identityForToken(tok string) (authIdentity, bool) {
 	if tok == "" {
-		return false
+		return authIdentity{}, false
 	}
-	hash, err := s.cachedPassHash()
+	parsed, _, err := jwt.NewParser().ParseUnverified(tok, jwt.MapClaims{})
 	if err != nil {
-		return false
+		return authIdentity{}, false
 	}
-	if verifyJWT(tok, s.signingKey(hash)) {
-		return true
+	claims, ok := parsed.Claims.(jwt.MapClaims)
+	if !ok {
+		return authIdentity{}, false
 	}
-	if fresh, err := s.reloadPassHash(); err == nil && fresh != hash {
-		return verifyJWT(tok, s.signingKey(fresh))
+	subject, _ := claims["sub"].(string)
+	if subject == "" {
+		return authIdentity{}, false
 	}
-	return false
+	if strings.EqualFold(subject, "ARTEX") {
+		hash, err := s.cachedPassHash()
+		if err != nil {
+			return authIdentity{}, false
+		}
+		if verifyJWT(tok, s.signingKey(hash)) {
+			return authIdentity{Username: "ARTEX", Role: "admin"}, true
+		}
+		if fresh, err := s.reloadPassHash(); err == nil && fresh != hash && verifyJWT(tok, s.signingKey(fresh)) {
+			return authIdentity{Username: "ARTEX", Role: "admin"}, true
+		}
+		return authIdentity{}, false
+	}
+	if s.m == nil || s.m.pg == nil {
+		return authIdentity{}, false
+	}
+	u, err := s.m.pg.GetSecurityUser(subject)
+	if err != nil || u == nil || !u.Enabled {
+		return authIdentity{}, false
+	}
+	if !verifyJWT(tok, s.signingKey(u.PasswordHash)) {
+		return authIdentity{}, false
+	}
+	return authIdentity{Username: u.Username, Role: u.Role}, true
+}
+
+// verifyToken is the boolean compatibility wrapper used by callers that only
+// need to know whether a token is valid.
+func (s *Server) verifyToken(tok string) bool {
+	_, ok := s.identityForToken(tok)
+	return ok
 }
 
 // bootstrapAuth runs once at startup. It caches the stored password hash and, when
@@ -467,12 +509,24 @@ func (s *Server) requireAuth(h http.Handler) http.Handler {
 			writeErr(w, 401, authErrUnauthorized)
 			return
 		}
-		if !s.verifyToken(tok) {
+		id, ok := s.identityForToken(tok)
+		if !ok {
 			writeErr(w, 401, authErrTokenInvalid)
 			return
 		}
-		h.ServeHTTP(w, r)
+		h.ServeHTTP(w, r.WithContext(withAuthIdentity(r.Context(), id)))
 	})
+}
+
+// GET /api/auth/me — who the current token belongs to. Used by the console to
+// hide actions the role cannot perform; the server still enforces them.
+func (s *Server) authMe(w http.ResponseWriter, r *http.Request) {
+	id, ok := s.identityForToken(extractToken(r))
+	if !ok {
+		writeErr(w, 401, authErrUnauthorized)
+		return
+	}
+	writeJSON(w, 200, map[string]any{"username": id.Username, "role": id.Role})
 }
 
 // GET /api/auth/status — reports whether the admin password has been initialised.
@@ -581,17 +635,18 @@ func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"token": tok})
 }
 
-// POST /api/auth/change-password — changes the admin password. Requires a valid
-// token (this route is under /api/auth/* which requireAuth exempts, so the token
-// is validated here) AND the current password. Every previously issued token
-// stops working (the signing key is bound to the hash); the response carries a
-// fresh token so the caller's own session continues.
+// POST /api/auth/change-password — changes the current account's password (the
+// built-in ARTEX admin or a named user). Requires a valid token (this route is
+// under /api/auth/* which requireAuth exempts, so the token is validated here)
+// AND the current password. Tokens issued before the change stop working; the
+// response carries a fresh token so the caller's own session continues.
 func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 	pg := s.pg(w)
 	if pg == nil {
 		return
 	}
-	if !s.verifyToken(extractToken(r)) {
+	id, ok := s.identityForToken(extractToken(r))
+	if !ok {
 		writeErr(w, 401, authErrUnauthorized)
 		return
 	}
@@ -618,6 +673,41 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 	}
 	if len(req.NewPassword) > maxPasswordBytes {
 		writeErr(w, 400, authErrPasswordTooLong)
+		return
+	}
+	if !id.isBuiltinAdmin() {
+		u, err := pg.GetSecurityUser(id.Username)
+		if err != nil {
+			writeErr(w, 503, authErrDataSourceUnavailable)
+			return
+		}
+		if u == nil || !u.Enabled {
+			writeErr(w, 401, authErrUnauthorized)
+			return
+		}
+		if err := bcrypt.CompareHashAndPassword([]byte(u.PasswordHash), []byte(req.OldPassword)); err != nil {
+			s.limiter().fail(key)
+			log.Printf("[auth] password change rejected: current password mismatch (client=%s)", clientLogID(r))
+			writeErr(w, 401, authErrCurrentPasswordWrong)
+			return
+		}
+		newHash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+		if err != nil {
+			writeErr(w, 500, authErrPasswordHash)
+			return
+		}
+		if err := pg.SetSecurityUserPassword(u.ID, string(newHash)); err != nil {
+			writeErr(w, 500, trMsg(authErrSaveFailedPrefix)+err.Error())
+			return
+		}
+		s.limiter().reset(key)
+		tok, err := signJWTAs(s.signingKey(string(newHash)), u.Username, u.Role)
+		if err != nil {
+			writeErr(w, 500, authErrTokenGen)
+			return
+		}
+		log.Printf("[auth] password changed for user %q; older tokens are invalidated (client=%s)", u.Username, clientLogID(r))
+		writeJSON(w, 200, map[string]any{"ok": true, "token": tok})
 		return
 	}
 	hash, ok, err := pg.GetSetting(authPassKey)
@@ -674,6 +764,38 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, 400, authErrBadRequest)
 		return
 	}
+	username := strings.TrimSpace(req.Username)
+	if username == "" {
+		username = "ARTEX"
+	}
+	if !strings.EqualFold(username, "ARTEX") {
+		u, err := pg.GetSecurityUser(strings.ToLower(username))
+		if err != nil {
+			writeErr(w, 503, authErrDataSourceUnavailable)
+			return
+		}
+		// A missing account still pays one bcrypt round so login timing does not
+		// reveal which usernames exist.
+		hash := dummyBcryptHash()
+		if u != nil {
+			hash = []byte(u.PasswordHash)
+		}
+		pwErr := bcrypt.CompareHashAndPassword(hash, []byte(req.Password))
+		if u == nil || !u.Enabled || pwErr != nil {
+			s.limiter().fail(key)
+			log.Printf("[auth] login failed (client=%s)", clientLogID(r))
+			writeErr(w, 401, authErrBadCredential)
+			return
+		}
+		tok, err := signJWTAs(s.signingKey(u.PasswordHash), u.Username, u.Role)
+		if err != nil {
+			writeErr(w, 500, authErrTokenGen)
+			return
+		}
+		s.limiter().reset(key)
+		writeJSON(w, 200, map[string]any{"token": tok, "username": u.Username, "role": u.Role})
+		return
+	}
 	hash, ok, err := pg.GetSetting(authPassKey)
 	if err != nil {
 		writeErr(w, 503, authErrDataSourceUnavailable)
@@ -686,7 +808,7 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 	// Always run the bcrypt comparison so a wrong username costs the same as a
 	// wrong password (no username oracle, no timing shortcut).
 	pwErr := bcrypt.CompareHashAndPassword([]byte(hash), []byte(req.Password))
-	if req.Username != "ARTEX" || pwErr != nil {
+	if pwErr != nil {
 		s.limiter().fail(key)
 		log.Printf("[auth] login failed (client=%s)", clientLogID(r))
 		writeErr(w, 401, authErrBadCredential)
@@ -694,10 +816,17 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	s.setPassHash(hash)
 	s.limiter().reset(key)
-	tok, err := signJWT(s.signingKey(hash))
+	tok, err := signJWTAs(s.signingKey(hash), "ARTEX", "admin")
 	if err != nil {
 		writeErr(w, 500, authErrTokenGen)
 		return
 	}
-	writeJSON(w, 200, map[string]any{"token": tok})
+	writeJSON(w, 200, map[string]any{"token": tok, "username": "ARTEX", "role": "admin"})
 }
+
+// dummyBcryptHash returns a real bcrypt hash used only to equalise timing for
+// unknown usernames. Computed once on first miss.
+var dummyBcryptHash = sync.OnceValue(func() []byte {
+	h, _ := bcrypt.GenerateFromPassword([]byte("artex-login-timing-dummy"), bcrypt.DefaultCost)
+	return h
+})

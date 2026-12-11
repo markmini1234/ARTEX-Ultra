@@ -765,6 +765,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/auth/status", s.authStatus)
 	mux.HandleFunc("POST /api/auth/init", s.authInit)
 	mux.HandleFunc("POST /api/auth/login", s.authLogin)
+	mux.HandleFunc("GET /api/auth/me", s.authMe)
 	mux.HandleFunc("POST /api/auth/change-password", s.authChangePassword)
 
 	mux.HandleFunc("GET /api/health", s.health)
@@ -1064,6 +1065,14 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/v1/security/stix/import", s.secImportStix)
 	mux.HandleFunc("GET /api/v1/security/stix/objects", s.secListStixObjects)
 
+	// RBAC: named accounts and their roles. Admin only (enforced by
+	// requirePermission based on the /security/users prefix).
+	mux.HandleFunc("GET /api/v1/security/users", s.secListUsers)
+	mux.HandleFunc("POST /api/v1/security/users", s.secCreateUser)
+	mux.HandleFunc("PATCH /api/v1/security/users/{id}", s.secUpdateUser)
+	mux.HandleFunc("POST /api/v1/security/users/{id}/password", s.secResetUserPassword)
+	mux.HandleFunc("DELETE /api/v1/security/users/{id}", s.secDeleteUser)
+
 	// Phase 2: runtime risk policy (§2.4) and the decision log it produces.
 	mux.HandleFunc("GET /api/v1/security/policy", s.secGetRuntimePolicy)
 	mux.HandleFunc("PUT /api/v1/security/policy", s.secSetRuntimePolicy)
@@ -1125,7 +1134,7 @@ func (s *Server) Handler() http.Handler {
 	// /api/* goes through CORS + JWT; everything else is served by the embedded
 	// frontend (public — auth is enforced client-side and on the API). With the
 	// no-embed build the webui handler just 404s (run `next dev` separately).
-	api := cors(s.requireAuth(mux))
+	api := cors(s.requireAuth(s.requirePermission(mux)))
 	root := http.NewServeMux()
 	root.Handle("/api/", api)
 	root.Handle("/", s.webuiHandler())

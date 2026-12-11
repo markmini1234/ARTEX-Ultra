@@ -181,7 +181,49 @@
       "tools": "도구",
       "traffic": "트래픽",
       "workspace": "작업 공간",
-      "threat-intel": "보안 정보"
+      "threat-intel": "보안 정보",
+      "users": "사용자 및 역할"
+    }
+  },
+  "usersPage": {
+    "title": "사용자 및 역할",
+    "subtitle": "이름이 있는 운영자 계정과 각 계정의 역할입니다.",
+    "intro": "역할은 UI에서 숨기는 것이 아니라 API에서 강제됩니다. 두 번째 승인자를 추가하면 2인 승인이 켜집니다.",
+    "add": "사용자 추가",
+    "loading": "불러오는 중…",
+    "colUser": "사용자",
+    "colRole": "역할",
+    "colEnabled": "활성",
+    "colCreated": "생성 시각",
+    "builtin": "내장",
+    "adminOnly": "내장 ARTEX 관리자만 계정을 관리할 수 있습니다.",
+    "createTitle": "사용자 추가",
+    "createDesc": "비밀번호는 해시로 저장됩니다. 별도 경로로 전달하세요. 역할은 다음 요청부터 적용됩니다.",
+    "username": "사용자 이름",
+    "password": "비밀번호",
+    "roleLabel": "역할",
+    "cancel": "취소",
+    "save": "저장",
+    "saving": "저장 중…",
+    "created": "사용자를 추가했습니다",
+    "updated": "역할을 수정했습니다",
+    "deleted": "사용자를 삭제했습니다",
+    "deleteConfirm": "사용자 \"{name}\"을(를) 삭제할까요? 세션이 즉시 무효화됩니다.",
+    "resetTitle": "{name}의 비밀번호 재설정",
+    "resetDesc": "이 계정의 기존 세션은 모두 무효화됩니다.",
+    "newPassword": "새 비밀번호",
+    "reset": "비밀번호 재설정",
+    "passwordReset": "비밀번호를 재설정했습니다",
+    "editTitle": "{name} 편집",
+    "editDesc": "역할 변경만으로 세션이 끊기지는 않으며, 다음 요청부터 새 역할로 판정됩니다.",
+    "role": {
+      "admin": "관리자",
+      "security_admin": "보안 관리자",
+      "security_operator": "보안 운영자",
+      "approver": "승인자",
+      "operator": "운영자",
+      "auditor": "감사자",
+      "viewer": "조회자"
     }
   },
   "notFound": {
@@ -4049,7 +4091,8 @@
       "nextKey": "다음",
       "rotationsCount": "{count}회 로테이션",
       "rotateKey": "키 로테이션",
-      "keyRotated": "서명 키를 로테이션했습니다(현재 {fingerprint})"
+      "keyRotated": "서명 키를 로테이션했습니다(현재 {fingerprint})",
+      "secondApproval": "2차 승인"
     }
   },
   "tabs": {

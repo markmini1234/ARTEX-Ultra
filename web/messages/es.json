@@ -181,7 +181,49 @@
       "tools": "Herramientas",
       "traffic": "Tráfico",
       "workspace": "Espacio de trabajo",
-      "threat-intel": "Inteligencia"
+      "threat-intel": "Inteligencia",
+      "users": "Usuarios y roles"
+    }
+  },
+  "usersPage": {
+    "title": "Usuarios y roles",
+    "subtitle": "Cuentas de operador con nombre y el rol de cada una.",
+    "intro": "La API aplica los roles, no solo los oculta en la interfaz. Añada un segundo aprobador para activar la aprobación de dos personas.",
+    "add": "Añadir usuario",
+    "loading": "Cargando…",
+    "colUser": "Usuario",
+    "colRole": "Rol",
+    "colEnabled": "Activo",
+    "colCreated": "Creado",
+    "builtin": "integrado",
+    "adminOnly": "Solo el administrador ARTEX integrado puede gestionar cuentas.",
+    "createTitle": "Añadir usuario",
+    "createDesc": "La contraseña se guarda con hash; compártala por otro canal. El rol se aplica en la siguiente petición.",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "roleLabel": "Rol",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "created": "Usuario creado",
+    "updated": "Rol actualizado",
+    "deleted": "Usuario eliminado",
+    "deleteConfirm": "¿Eliminar el usuario \"{name}\"? Sus sesiones dejan de funcionar de inmediato.",
+    "resetTitle": "Restablecer contraseña de {name}",
+    "resetDesc": "Se invalidan las sesiones abiertas de la cuenta.",
+    "newPassword": "Nueva contraseña",
+    "reset": "Restablecer",
+    "passwordReset": "Contraseña restablecida",
+    "editTitle": "Editar {name}",
+    "editDesc": "Cambiar el rol no invalida la sesión por sí mismo; la siguiente petición usa el nuevo rol.",
+    "role": {
+      "admin": "Administrador",
+      "security_admin": "Administrador de seguridad",
+      "security_operator": "Operador de seguridad",
+      "approver": "Aprobador",
+      "operator": "Operador",
+      "auditor": "Auditor",
+      "viewer": "Lector"
     }
   },
   "notFound": {
@@ -4049,7 +4091,8 @@
       "nextKey": "Siguiente",
       "rotationsCount": "{count} rotaciones",
       "rotateKey": "Rotar clave",
-      "keyRotated": "Clave de firma rotada (ahora {fingerprint})"
+      "keyRotated": "Clave de firma rotada (ahora {fingerprint})",
+      "secondApproval": "Segunda aprobación"
     }
   },
   "tabs": {

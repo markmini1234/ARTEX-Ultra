@@ -89,7 +89,9 @@ import type {
   RuntimePolicy,
   SecurityEvent,
   SecurityFinding,
+  SecurityRole,
   SecuritySource,
+  SecurityUser,
   SessionTokenUsage,
   Settings,
   Severity,
@@ -276,6 +278,7 @@ export const api = {
 
   // ---- auth ----
   authStatus: () => get<{ initialized: boolean; setup_token_required?: boolean }>("/auth/status"),
+  me: () => get<{ username: string; role: SecurityRole }>("/auth/me"),
   login: (username: string, password: string) => post<{ token: string }>("/auth/login", { username, password }),
   // 첫 실행 초기화는 서버 콘솔에만 출력되는 설정 토큰을 함께 보내야 통과한다(원격 선점 방지).
   initPassword: (password: string, setupToken: string) =>
@@ -286,6 +289,16 @@ export const api = {
       old_password: oldPassword,
       new_password: newPassword,
     }),
+
+  // ---- RBAC users (admin only) ----
+  securityUsers: () => get<{ users: SecurityUser[]; roles: SecurityRole[]; builtin: string }>("/v1/security/users"),
+  createSecurityUser: (input: { username: string; password: string; role: SecurityRole }) =>
+    post<SecurityUser>("/v1/security/users", input),
+  updateSecurityUser: (id: number, input: { role: SecurityRole; enabled: boolean }) =>
+    patch<SecurityUser>(`/v1/security/users/${id}`, input),
+  resetSecurityUserPassword: (id: number, password: string) =>
+    post<{ ok: boolean }>(`/v1/security/users/${id}/password`, { password }),
+  deleteSecurityUser: (id: number) => del<{ deleted: number }>(`/v1/security/users/${id}`),
 
   // ---- tasks ----
   tasks: () =>

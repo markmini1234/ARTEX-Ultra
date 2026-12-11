@@ -1822,7 +1822,8 @@ export interface ValidationPlan {
   window_start: string | null;
   window_end: string | null;
   stop_conditions: string;
-  status: "draft" | "approved" | "running" | "completed" | "cancelled";
+  status: "draft" | "pending_approval" | "approved" | "running" | "completed" | "cancelled";
+  created_by?: string;
   approved_by: string;
   approved_at: string | null;
   created_at: string;
@@ -1875,7 +1876,8 @@ export interface UpgradeProposal {
   risk: string;
   test_plan: string;
   rollback_plan: string;
-  status: "draft" | "approved" | "rejected" | "released";
+  status: "draft" | "pending_approval" | "approved" | "rejected" | "released";
+  created_by?: string;
   approved_by: string;
   approved_at: string | null;
 }
@@ -1933,4 +1935,22 @@ export interface StixImportResult {
   indicators: number;
   duplicate: boolean;
   first_reject?: string;
+}
+
+export type SecurityRole =
+  | "admin"
+  | "security_admin"
+  | "security_operator"
+  | "approver"
+  | "operator"
+  | "auditor"
+  | "viewer";
+
+export interface SecurityUser {
+  id: number;
+  username: string;
+  role: SecurityRole;
+  enabled: boolean;
+  created_at: string;
+  updated_at: string;
 }

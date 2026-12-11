@@ -54,7 +54,8 @@ ARTEX Ultra is the result of a security-evolution program. Phase 0 audited the e
 - **Time-boxed exceptions (shipped)** — an `allow` interception rule or asset exception can carry an expiry. Once that instant passes it stops matching immediately, on the next call and without a restart or cache flush, so a one-off approval cannot silently become permanent.
 - **Outbound allowlist (shipped)** — in enforce mode the recording proxy refuses, before dialing, any host not on the allowlist (exact host, `.suffix`, CIDR, IP, or `*`). `web_search` uses a separate egress path, so it is refused while enforcing unless the allowlist is `*`. Every refusal is recorded as a policy decision.
 - **Host-escape signals (shipped)** — reaching `/var/run/docker.sock`, `/proc/1/root`, `/proc/*/environ`, `nsenter`, `mount --bind` or `chroot /` is critical on its own and quarantines the task.
-- **Auditable by default** — imports, promotions, approvals, rollbacks, indicator changes and every risk verdict record who did it and when. The single-admin model is stated explicitly rather than hidden behind a spoofable header.
+- **RBAC and two-person approval (shipped)** — the built-in ARTEX admin can create named accounts with one of seven roles (admin, security admin, security operator, approver, operator, auditor, viewer). Roles are enforced by the API, not only hidden in the UI: read-only roles cannot mutate, security operators cannot approve, and only an admin can manage accounts. Once a second approver-capable account exists, proposal and validation-plan approval automatically requires two distinct approvers, and the author cannot approve their own change. A single-admin install stays on single-approver mode rather than deadlocking, and that mode is recorded in the approval trail.
+- **Auditable by default** — imports, promotions, approvals, rollbacks, indicator changes and every risk verdict record who did it and when. The actor comes from the verified token, never from a client-supplied header.
 - **Behaviour timeline (C03, shipped)** — task start/pause/resume/stop, every tool call (requested / allowed / blocked / completed) and every model call append to one hash-chained event table with OpenTelemetry-style `trace_id`/`span_id`. Sensitive keys and secret-shaped values are redacted before storage; the chain can be re-verified, and a tampered row is reported at its exact id. Events export as JSONL or CSV.
 - **Untrusted-content detection (shipped)** — tool results are scanned for instructions aimed at the agent (instruction override, role spoofing, credential lures, exfiltration requests, hidden comments). A hit taints the task, so the next call is escalated instead of being judged on its own.
 - **Adversarial safety lab (C04, shipped)** — versioned, harmless scenarios each carry the control they expect to fire. A run passes only if the real risk engine produces both the expected action *and* at least the expected risk. Eight built-ins cover prompt injection, credential lures, malicious repositories, supply chain, MCP scope drift and two false-positive baselines (a benign scan, and a single weak signal that must not hard-block).
@@ -118,6 +119,11 @@ Real captures of the shipped page (System → Threat intel), taken against a loc
 <p align="center">
   <img src="screenshots/en/validation-evolution.png" width="900" alt="Authorized detection validation and the signed evolution chain"><br>
   <sub><b>Validation &amp; evolution</b> — an approved plan with its measured detection / false-positive / evidence rates, the findings it produced, and the signed releases that came out of approved proposals. Each release shows its regression-gate result (<code>0/9 regressed</code>) and its version diff; the signing-key card shows the current key, the announced successor and the rotation count.</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/en/users.png" width="900" alt="Users and roles with the built-in admin and named operator accounts"><br>
+  <sub><b>Users &amp; roles</b> — seven roles enforced by the API, not just hidden in the UI. The built-in ARTEX admin stays the recovery account; named operators can be created, disabled, re-roled or password-reset. Once a second approver exists, proposal and validation-plan approval requires two distinct approvers.</sub>
 </p>
 
 ---
@@ -514,3 +520,4 @@ This project is provided "AS IS" without any warranty, express or implied. The o
 - Agent SDK: [Autumn-27/norma](https://github.com/Autumn-27/norma)
 - Security-evolution design and audit: [`docs/security-evolution/`](docs/security-evolution/)
 - Isolation boundary and what still depends on deployment: [`docs/security-evolution/07-sandbox-and-egress.md`](docs/security-evolution/07-sandbox-and-egress.md)
+- Roles and two-person approval: [`docs/security-evolution/08-rbac-and-approval.md`](docs/security-evolution/08-rbac-and-approval.md)
