@@ -3948,7 +3948,7 @@
       "promotedToast": "已提升为规则 v{version}。",
       "defaultChangelog": "从隔离区提升",
       "importRule": "导入规则",
-      "hint": "粘贴 Sigma YAML 或 STIX 2.1 bundle。格式不合法会连同拒绝原因留在隔离区。",
+      "hint": "粘贴 Sigma、YARA 或 Suricata 规则，或 STIX 2.1 bundle。格式不合法会连同拒绝原因留在隔离区。",
       "source": "情报源",
       "noSource": "不关联情报源",
       "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
@@ -3959,7 +3959,22 @@
       "stixToast": "STIX：接收 {accepted} 个对象，拒绝 {rejected} 个，导入 {indicators} 个 IOC。",
       "queue": "放入隔离区",
       "queuedToast": "已加入隔离区。",
-      "duplicateToast": "相同文档已在等待审核。"
+      "duplicateToast": "相同文档已在等待审核。",
+      "formatYara": "YARA 规则",
+      "formatSuricata": "Suricata 签名",
+      "contentLabel": {
+        "sigma": "Sigma YAML",
+        "stix": "STIX 2.1 JSON",
+        "yara": "YARA 规则",
+        "suricata": "Suricata 签名"
+      },
+      "placeholderByFormat": {
+        "sigma": "title: ...\nid: ...\nlogsource: ...\ndetection: ...",
+        "stix": "{\"type\":\"bundle\",\"objects\":[...]}",
+        "yara": "rule Demo { condition: true }",
+        "suricata": "alert tcp any any -> any any (sid:1000001;)"
+      },
+      "queuedRulesToast": "{count} 条规则已进入隔离区，{rejected} 条被拒绝。"
     },
     "rules": {
       "name": "名称",

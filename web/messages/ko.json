@@ -3948,7 +3948,7 @@
       "promotedToast": "규칙 v{version} 로 승격했습니다.",
       "defaultChangelog": "격리 구역에서 승격",
       "importRule": "규칙 가져오기",
-      "hint": "Sigma YAML 또는 STIX 2.1 번들을 붙여넣으세요. 형식이 올바르지 않으면 격리 구역에 거부 사유와 함께 남습니다.",
+      "hint": "Sigma, YARA 또는 Suricata 규칙, 혹은 STIX 2.1 번들을 붙여넣으세요. 형식이 올바르지 않으면 격리 구역에 거부 사유와 함께 남습니다.",
       "source": "소스",
       "noSource": "소스 없음",
       "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
@@ -3959,7 +3959,22 @@
       "stixToast": "STIX: 객체 {accepted}개 수락, {rejected}개 거부, IOC {indicators}개 가져옴.",
       "queue": "격리 구역에 넣기",
       "queuedToast": "격리 구역에 추가했습니다.",
-      "duplicateToast": "같은 문서가 이미 대기 중입니다."
+      "duplicateToast": "같은 문서가 이미 대기 중입니다.",
+      "formatYara": "YARA 규칙",
+      "formatSuricata": "Suricata 시그니처",
+      "contentLabel": {
+        "sigma": "Sigma YAML",
+        "stix": "STIX 2.1 JSON",
+        "yara": "YARA 규칙",
+        "suricata": "Suricata 시그니처"
+      },
+      "placeholderByFormat": {
+        "sigma": "title: ...\nid: ...\nlogsource: ...\ndetection: ...",
+        "stix": "{\"type\":\"bundle\",\"objects\":[...]}",
+        "yara": "rule Demo { condition: true }",
+        "suricata": "alert tcp any any -> any any (sid:1000001;)"
+      },
+      "queuedRulesToast": "규칙 {count}개를 격리했습니다(거부 {rejected}개)."
     },
     "rules": {
       "name": "이름",

@@ -3948,7 +3948,7 @@
       "promotedToast": "ルール v{version} に昇格しました。",
       "defaultChangelog": "隔離領域から昇格",
       "importRule": "ルールをインポート",
-      "hint": "Sigma YAML または STIX 2.1 バンドルを貼り付けてください。形式が不正な場合は却下理由とともに隔離領域に残ります。",
+      "hint": "Sigma、YARA、Suricata のルール、または STIX 2.1 バンドルを貼り付けてください。形式が不正な場合は却下理由とともに隔離領域に残ります。",
       "source": "ソース",
       "noSource": "ソースなし",
       "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
@@ -3959,7 +3959,22 @@
       "stixToast": "STIX: {accepted} 件を受け入れ、{rejected} 件を拒否、IOC {indicators} 件を登録しました。",
       "queue": "隔離領域に入れる",
       "queuedToast": "隔離領域に追加しました。",
-      "duplicateToast": "同一のドキュメントが既に待機中です。"
+      "duplicateToast": "同一のドキュメントが既に待機中です。",
+      "formatYara": "YARA ルール",
+      "formatSuricata": "Suricata シグネチャ",
+      "contentLabel": {
+        "sigma": "Sigma YAML",
+        "stix": "STIX 2.1 JSON",
+        "yara": "YARA ルール",
+        "suricata": "Suricata シグネチャ"
+      },
+      "placeholderByFormat": {
+        "sigma": "title: ...\nid: ...\nlogsource: ...\ndetection: ...",
+        "stix": "{\"type\":\"bundle\",\"objects\":[...]}",
+        "yara": "rule Demo { condition: true }",
+        "suricata": "alert tcp any any -> any any (sid:1000001;)"
+      },
+      "queuedRulesToast": "{count} 件のルールを隔離しました（却下 {rejected} 件）。"
     },
     "rules": {
       "name": "名前",

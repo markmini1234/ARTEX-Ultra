@@ -3948,7 +3948,7 @@
       "promotedToast": "Promoted to rule v{version}.",
       "defaultChangelog": "Promoted from quarantine",
       "importRule": "Import rule",
-      "hint": "Paste Sigma YAML or a STIX 2.1 bundle. Invalid documents stay in quarantine with a rejection reason.",
+      "hint": "Paste Sigma, YARA or Suricata rules, or a STIX 2.1 bundle. Invalid documents stay in quarantine with a rejection reason.",
       "source": "Source",
       "noSource": "No source",
       "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
@@ -3959,7 +3959,22 @@
       "stixToast": "STIX: {accepted} objects accepted, {rejected} rejected, {indicators} indicators imported.",
       "queue": "Queue for review",
       "queuedToast": "Added to quarantine.",
-      "duplicateToast": "An identical document is already pending."
+      "duplicateToast": "An identical document is already pending.",
+      "formatYara": "YARA rule",
+      "formatSuricata": "Suricata signature",
+      "contentLabel": {
+        "sigma": "Sigma YAML",
+        "stix": "STIX 2.1 JSON",
+        "yara": "YARA rule",
+        "suricata": "Suricata signature"
+      },
+      "placeholderByFormat": {
+        "sigma": "title: ...\nid: ...\nlogsource: ...\ndetection: ...",
+        "stix": "{\"type\":\"bundle\",\"objects\":[...]}",
+        "yara": "rule Demo { condition: true }",
+        "suricata": "alert tcp any any -> any any (sid:1000001;)"
+      },
+      "queuedRulesToast": "{count} rule(s) queued for review; {rejected} rejected."
     },
     "rules": {
       "name": "Name",

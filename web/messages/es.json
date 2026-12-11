@@ -3948,7 +3948,7 @@
       "promotedToast": "Promovido a la regla v{version}.",
       "defaultChangelog": "Promovido desde cuarentena",
       "importRule": "Importar regla",
-      "hint": "Pegue YAML de Sigma o un bundle STIX 2.1. Los documentos no válidos se quedan en cuarentena con el motivo del rechazo.",
+      "hint": "Pegue reglas Sigma, YARA o Suricata, o un bundle STIX 2.1. Los documentos no válidos se quedan en cuarentena con el motivo del rechazo.",
       "source": "Fuente",
       "noSource": "Sin fuente",
       "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
@@ -3959,7 +3959,22 @@
       "stixToast": "STIX: {accepted} objetos aceptados, {rejected} rechazados, {indicators} IOC importados.",
       "queue": "Enviar a revisión",
       "queuedToast": "Añadido a cuarentena.",
-      "duplicateToast": "Ya hay un documento idéntico pendiente."
+      "duplicateToast": "Ya hay un documento idéntico pendiente.",
+      "formatYara": "Regla YARA",
+      "formatSuricata": "Firma Suricata",
+      "contentLabel": {
+        "sigma": "Sigma YAML",
+        "stix": "STIX 2.1 JSON",
+        "yara": "Regla YARA",
+        "suricata": "Firma Suricata"
+      },
+      "placeholderByFormat": {
+        "sigma": "title: ...\nid: ...\nlogsource: ...\ndetection: ...",
+        "stix": "{\"type\":\"bundle\",\"objects\":[...]}",
+        "yara": "rule Demo { condition: true }",
+        "suricata": "alert tcp any any -> any any (sid:1000001;)"
+      },
+      "queuedRulesToast": "{count} regla(s) en cuarentena; {rejected} rechazada(s)."
     },
     "rules": {
       "name": "Nombre",
