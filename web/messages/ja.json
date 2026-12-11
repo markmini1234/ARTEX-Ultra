@@ -4013,7 +4013,12 @@
       "egress": "外向き許可リストを強制",
       "egressHint": "有効にすると、リスト外のホストへの接続をプロキシが即座に 403 で拒否します（対象の WAF ではありません）。",
       "egressAllow": "許可ホスト",
-      "egressAllowHint": "カンマまたは改行区切り: example.com、.example.com（サブドメイン含む）、10.0.0.0/8、203.0.113.7、*"
+      "egressAllowHint": "カンマまたは改行区切り: example.com、.example.com（サブドメイン含む）、10.0.0.0/8、203.0.113.7、*",
+      "emergencyStop": "緊急停止",
+      "emergencyStopHint": "すべてのツール呼び出しを凍結し、実行中のタスクを一時停止し、全セッションを失効させます。管理者のみ。",
+      "emergencyActive": "緊急停止が有効です：すべてのツール呼び出しが凍結されています。",
+      "emergencyStopped": "緊急停止を有効化：{tasks} 件のタスクを一時停止し、セッションを失効させました",
+      "emergencyCleared": "緊急停止を解除しました"
     },
     "timeline": {
       "title": "行動イベント",

@@ -119,11 +119,13 @@ func randomToken(n int) (string, error) {
 
 // signJWTAs issues a 7-day HS256 token for a named account. The role claim is
 // informational; authorization re-reads the account so a demotion or disable
-// takes effect on the next request instead of at token expiry.
-func signJWTAs(key []byte, username, role string) (string, error) {
+// takes effect on the next request instead of at token expiry. epoch is the
+// session revocation counter: bumping it invalidates every token at once.
+func signJWTAs(key []byte, username, role string, epoch int64) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"sub":  username,
 		"role": role,
+		"ep":   epoch,
 		"exp":  jwt.NewNumericDate(time.Now().Add(jwtTTL)),
 		"iat":  jwt.NewNumericDate(time.Now()),
 	}).SignedString(key)
@@ -132,7 +134,17 @@ func signJWTAs(key []byte, username, role string) (string, error) {
 // signJWT issues a legacy token for the built-in ARTEX admin. Kept for callers
 // (and tests) that authenticate the single-admin account directly.
 func signJWT(key []byte) (string, error) {
-	return signJWTAs(key, "ARTEX", "admin")
+	return signJWTAs(key, "ARTEX", "admin", 1)
+}
+
+// mintToken signs a token carrying the current session epoch, so a later
+// emergency revocation invalidates it.
+func (s *Server) mintToken(key []byte, username, role string) (string, error) {
+	epoch := int64(1)
+	if s.m != nil && s.m.pg != nil {
+		epoch = s.m.pg.SessionEpoch()
+	}
+	return signJWTAs(key, username, role, epoch)
 }
 
 // verifyJWT returns true when tokenStr is a valid, non-expired HS256 token.
@@ -237,6 +249,18 @@ func (s *Server) identityForToken(tok string) (authIdentity, bool) {
 	subject, _ := claims["sub"].(string)
 	if subject == "" {
 		return authIdentity{}, false
+	}
+	// A token minted before the last emergency revocation carries an older epoch
+	// and must not be accepted, whichever account it names.
+	if s.m != nil && s.m.pg != nil {
+		current := s.m.pg.SessionEpoch()
+		epoch, has := claims["ep"].(float64)
+		// Tokens minted before this feature carry no epoch. They stay valid only
+		// while no revocation has ever happened (epoch 1), so upgrading does not
+		// log everyone out, but the first emergency stop kills them too.
+		if (!has && current != 1) || (has && int64(epoch) != current) {
+			return authIdentity{}, false
+		}
 	}
 	if strings.EqualFold(subject, "ARTEX") {
 		hash, err := s.cachedPassHash()
@@ -626,7 +650,7 @@ func (s *Server) authInit(w http.ResponseWriter, r *http.Request) {
 	s.setPassHash(string(hash))
 	s.clearSetupToken()
 	s.limiter().reset(key)
-	tok, err := signJWT(s.signingKey(string(hash)))
+	tok, err := s.mintToken(s.signingKey(string(hash)), "ARTEX", "admin")
 	if err != nil {
 		writeErr(w, 500, authErrTokenGen)
 		return
@@ -701,7 +725,7 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.limiter().reset(key)
-		tok, err := signJWTAs(s.signingKey(string(newHash)), u.Username, u.Role)
+		tok, err := s.mintToken(s.signingKey(string(newHash)), u.Username, u.Role)
 		if err != nil {
 			writeErr(w, 500, authErrTokenGen)
 			return
@@ -736,7 +760,7 @@ func (s *Server) authChangePassword(w http.ResponseWriter, r *http.Request) {
 	}
 	s.setPassHash(string(newHash))
 	s.limiter().reset(key)
-	tok, err := signJWT(s.signingKey(string(newHash)))
+	tok, err := s.mintToken(s.signingKey(string(newHash)), "ARTEX", "admin")
 	if err != nil {
 		writeErr(w, 500, authErrTokenGen)
 		return
@@ -787,7 +811,7 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, 401, authErrBadCredential)
 			return
 		}
-		tok, err := signJWTAs(s.signingKey(u.PasswordHash), u.Username, u.Role)
+		tok, err := s.mintToken(s.signingKey(u.PasswordHash), u.Username, u.Role)
 		if err != nil {
 			writeErr(w, 500, authErrTokenGen)
 			return
@@ -816,7 +840,7 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 	}
 	s.setPassHash(hash)
 	s.limiter().reset(key)
-	tok, err := signJWTAs(s.signingKey(hash), "ARTEX", "admin")
+	tok, err := s.mintToken(s.signingKey(hash), "ARTEX", "admin")
 	if err != nil {
 		writeErr(w, 500, authErrTokenGen)
 		return

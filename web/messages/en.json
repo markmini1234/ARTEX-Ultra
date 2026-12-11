@@ -4013,7 +4013,12 @@
       "egress": "Enforce egress allowlist",
       "egressHint": "When on, the proxy refuses any host not on the list with an immediate 403 — not the target's WAF.",
       "egressAllow": "Allowed hosts",
-      "egressAllowHint": "Comma or newline separated: example.com, .example.com (with subdomains), 10.0.0.0/8, 203.0.113.7, *"
+      "egressAllowHint": "Comma or newline separated: example.com, .example.com (with subdomains), 10.0.0.0/8, 203.0.113.7, *",
+      "emergencyStop": "Emergency stop",
+      "emergencyStopHint": "Freezes every tool call, pauses all running tasks and revokes every session. Admin only.",
+      "emergencyActive": "EMERGENCY STOP IS ACTIVE — all tool calls are frozen.",
+      "emergencyStopped": "Emergency stop enabled: {tasks} task(s) paused, sessions revoked",
+      "emergencyCleared": "Emergency stop cleared"
     },
     "timeline": {
       "title": "Behaviour events",

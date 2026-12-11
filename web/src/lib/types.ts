@@ -1714,6 +1714,8 @@ export interface RuntimePolicy {
   risk_engine_enabled: boolean;
   egress_mode: "off" | "enforce";
   egress_allow: string;
+  emergency_stop: boolean;
+  session_epoch: number;
 }
 
 export interface PolicySignal {

@@ -4013,7 +4013,12 @@
       "egress": "Aplicar lista de salida",
       "egressHint": "Si está activo, el proxy rechaza con 403 cualquier host fuera de la lista; no es el WAF del objetivo.",
       "egressAllow": "Hosts permitidos",
-      "egressAllowHint": "Separados por coma o línea: example.com, .example.com (con subdominios), 10.0.0.0/8, 203.0.113.7, *"
+      "egressAllowHint": "Separados por coma o línea: example.com, .example.com (con subdominios), 10.0.0.0/8, 203.0.113.7, *",
+      "emergencyStop": "Parada de emergencia",
+      "emergencyStopHint": "Congela todas las llamadas a herramientas, pausa las tareas en ejecución y revoca todas las sesiones. Solo administradores.",
+      "emergencyActive": "LA PARADA DE EMERGENCIA ESTÁ ACTIVA: todas las llamadas están congeladas.",
+      "emergencyStopped": "Parada de emergencia activada: {tasks} tarea(s) en pausa, sesiones revocadas",
+      "emergencyCleared": "Parada de emergencia desactivada"
     },
     "timeline": {
       "title": "Eventos de comportamiento",
