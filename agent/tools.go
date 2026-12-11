@@ -537,6 +537,15 @@ func (t *ToolSet) graphOverviewData() map[string]any {
 						m["pct"] = cov.Pct
 					}
 				}
+				// class_gaps: 每个资产的「问题域」台账。某维度只有在 fact/finding 文本里
+				// 被点名（正向或否定结论都算）才算测过；它回答的是「这资产上这类问题测过
+				// 没有」，不是「这里一定有漏洞」。查询失败时显式上报，不假装没有缺口。
+				if classes, err := t.as.TaskClassCoverage(t.taskID); err != nil {
+					m["class_gaps_error"] = err.Error()
+				} else if classes.AssetsTotal > 0 {
+					m["class_gaps"] = classes
+					m["class_gaps_note"] = "class_gaps 是问题域覆盖参考：missing 只表示该资产上这类问题还没留下'测过'的记录（认证/越权/注入/XSS/SSRF/文件/业务逻辑/暴露面/服务面），不等于存在漏洞，也不要求机械补齐全部维度；深挖高价值入口优先于拉平矩阵。"
+				}
 			}
 			if hosts, err := t.as.HostsByTaskWithSources(t.taskID); err == nil {
 				// 只给主机总数，不再把 host 列表平铺进 graph_overview（大范围任务里那是每轮

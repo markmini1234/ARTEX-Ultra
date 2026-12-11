@@ -8,6 +8,11 @@ The upstream ARTEX project's per-version release history (0.3.x and earlier) and
 
 ## [Unreleased]
 
+### Coverage-guided pentest planning
+
+- **Problem-domain coverage per asset (shipped).** Every in-scope HTTP asset is tracked against nine problem domains — authentication, access control, injection/code execution, XSS, SSRF, file/deserialization, business logic, exposure/configuration and service surface. Host-only assets get the service and exposure checks, and apps get identity and business-logic checks. A domain counts as tested when a fact or a finding anchored to that asset names it, and a negative result such as "tested SQL injection, not injectable" counts too. The planner sees the gaps in `graph_overview` and can dispatch a focused follow-up intent, and the task overview shows the same matrix to the operator. Missing means "not examined yet", never "vulnerable".
+- **Workers record the negative results.** The worker and solo-pentest prompts now ask for a low-cost adjacent-dimension check after the main thread and for naming what was tested in the fact summary, so "we looked and found nothing" is distinguishable from "we never looked".
+
 ### Security evolution (Ultra)
 
 The security-evolution program that turns ARTEX-global into ARTEX Ultra. The threat model is not only "the target may be vulnerable" but "the target may be hostile to the agent": a malicious repository, a poisoned dependency, a page written to hijack the agent, a fake credential lure, or a tool whose description does not match what it does. Each phase keeps the upstream agent engine unchanged and adds a control layer around it. Design records, phase notes and the honest gap list are in [`docs/security-evolution/`](docs/security-evolution/).

@@ -1961,6 +1961,12 @@ func (s *Server) taskCoverage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cov.Enabled = true
+	classes, err := as.TaskClassCoverage(taskID)
+	if err != nil {
+		writeErr(w, 500, err.Error())
+		return
+	}
+	cov.ClassGaps = classes
 	writeJSON(w, 200, cov)
 }
 

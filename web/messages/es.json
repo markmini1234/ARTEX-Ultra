@@ -631,7 +631,21 @@
       "coverage": {
         "title": "Cobertura de pruebas de activos",
         "rough": "(Estimación aproximada, solo como referencia)",
-        "testedOf": "Probados {tested} / en el alcance {total}"
+        "testedOf": "Probados {tested} / en el alcance {total}",
+        "classTitle": "Cobertura por dominio",
+        "classHint": "(Falta significa que aún no hay un hecho o hallazgo que registre esa prueba; no implica una vulnerabilidad)",
+        "classMore": "+{count} activos más con brechas",
+        "classDim": {
+          "auth": "Autenticación y sesión",
+          "authz": "Control de acceso",
+          "injection": "Inyección y ejecución de código",
+          "xss": "Cross-site scripting",
+          "ssrf": "SSRF",
+          "file": "Archivos y deserialización",
+          "logic": "Lógica de negocio y carreras",
+          "exposure": "Exposición y configuración",
+          "service": "Servicios y vulnerabilidades conocidas"
+        }
       },
       "tokens": {
         "title": "Uso de tokens del LLM",

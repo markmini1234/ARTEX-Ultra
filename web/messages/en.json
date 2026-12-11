@@ -631,7 +631,21 @@
       "coverage": {
         "title": "Asset test coverage",
         "rough": "(Rough estimate, for reference only)",
-        "testedOf": "Tested {tested} / in scope {total}"
+        "testedOf": "Tested {tested} / in scope {total}",
+        "classTitle": "Problem-domain coverage",
+        "classHint": "(A missing domain means no fact or finding names that test yet — not necessarily a vulnerability)",
+        "classMore": "+{count} more assets with gaps",
+        "classDim": {
+          "auth": "Authentication & session",
+          "authz": "Access control",
+          "injection": "Injection & code execution",
+          "xss": "Cross-site scripting",
+          "ssrf": "Server-side request forgery",
+          "file": "File & deserialization",
+          "logic": "Business logic & races",
+          "exposure": "Exposure & misconfiguration",
+          "service": "Services & known vulns"
+        }
       },
       "tokens": {
         "title": "LLM token usage",

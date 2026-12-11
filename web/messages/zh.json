@@ -631,7 +631,21 @@
       "coverage": {
         "title": "资产测试覆盖度",
         "rough": "（粗估，仅供参考）",
-        "testedOf": "已测 {tested} / 范围内 {total}"
+        "testedOf": "已测 {tested} / 范围内 {total}",
+        "classTitle": "问题域覆盖",
+        "classHint": "（缺失表示该问题尚未留下测试记录，不代表一定存在漏洞）",
+        "classMore": "另有 {count} 个资产存在缺口",
+        "classDim": {
+          "auth": "认证与会话",
+          "authz": "访问控制与越权",
+          "injection": "注入与代码执行",
+          "xss": "跨站脚本",
+          "ssrf": "服务端请求伪造",
+          "file": "文件与反序列化",
+          "logic": "业务逻辑与竞态",
+          "exposure": "信息暴露与配置",
+          "service": "服务面与已知漏洞"
+        }
       },
       "tokens": {
         "title": "LLM Token 用量",
