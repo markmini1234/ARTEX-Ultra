@@ -3896,7 +3896,7 @@
       "promotedToast": "Promovido a la regla v{version}.",
       "defaultChangelog": "Promovido desde cuarentena",
       "importRule": "Importar regla",
-      "hint": "Pegue YAML de Sigma. Los documentos no válidos se quedan en cuarentena con el motivo del rechazo.",
+      "hint": "Pegue YAML de Sigma o un bundle STIX 2.1. Los documentos no válidos se quedan en cuarentena con el motivo del rechazo.",
       "source": "Fuente",
       "noSource": "Sin fuente",
       "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
@@ -4032,7 +4032,14 @@
       "diffField": "Campo",
       "diffFrom": "Antes",
       "diffTo": "Después",
-      "diffUnavailable": "La versión anterior es previa al almacenamiento de cargas, no se puede comparar."
+      "diffUnavailable": "La versión anterior es previa al almacenamiento de cargas, no se puede comparar.",
+      "signingKeyTitle": "Clave de firma de publicaciones",
+      "signingKeyHint": "Los paquetes nuevos anuncian la clave sucesora para que un nodo la fije antes de la rotación. Rotar la promueve y registra el cambio.",
+      "currentKey": "Actual",
+      "nextKey": "Siguiente",
+      "rotationsCount": "{count} rotaciones",
+      "rotateKey": "Rotar clave",
+      "keyRotated": "Clave de firma rotada (ahora {fingerprint})"
     }
   },
   "tabs": {

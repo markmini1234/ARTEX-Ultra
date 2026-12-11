@@ -81,6 +81,7 @@ import type {
   PromptVersion,
   RegressionGate,
   ReleaseDiff,
+  ReleaseKeyStatus,
   ReleasePackage,
   RuleImport,
   RuleStatus,
@@ -1469,6 +1470,8 @@ export const api = {
   securityReleases: () => get<{ releases: ReleasePackage[] }>("/v1/security/releases").then((r) => arr(r.releases)),
   securityCreateRelease: (proposalId: number) =>
     post<ReleasePackage>("/v1/security/releases", { proposal_id: proposalId }),
+  securityReleaseKey: () => get<ReleaseKeyStatus>("/v1/security/release-key"),
+  securityRotateReleaseKey: () => post<ReleaseKeyStatus>("/v1/security/release-key/rotate"),
   securityVerifyRelease: (id: number) => get<{ valid: boolean; reason?: string }>(`/v1/security/releases/${id}/verify`),
   securityProposalGate: (id: number) =>
     get<{ gate: RegressionGate | null }>(`/v1/security/proposals/${id}/gate`).then((r) => r.gate),

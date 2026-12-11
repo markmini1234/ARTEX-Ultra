@@ -3896,7 +3896,7 @@
       "promotedToast": "규칙 v{version} 로 승격했습니다.",
       "defaultChangelog": "격리 구역에서 승격",
       "importRule": "규칙 가져오기",
-      "hint": "Sigma YAML 을 붙여넣으세요. 형식이 올바르지 않으면 격리 구역에 거부 사유와 함께 남습니다.",
+      "hint": "Sigma YAML 또는 STIX 2.1 번들을 붙여넣으세요. 형식이 올바르지 않으면 격리 구역에 거부 사유와 함께 남습니다.",
       "source": "소스",
       "noSource": "소스 없음",
       "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
@@ -4032,7 +4032,14 @@
       "diffField": "필드",
       "diffFrom": "이전",
       "diffTo": "이후",
-      "diffUnavailable": "이전 릴리스는 서명 페이로드를 저장하지 않아 비교할 수 없습니다."
+      "diffUnavailable": "이전 릴리스는 서명 페이로드를 저장하지 않아 비교할 수 없습니다.",
+      "signingKeyTitle": "릴리스 서명 키",
+      "signingKeyHint": "새 패키지는 후속 키를 알려 노드가 로테이션 전에 고정할 수 있습니다. 로테이션은 그 키를 승격하고 변경을 기록합니다.",
+      "currentKey": "현재",
+      "nextKey": "다음",
+      "rotationsCount": "{count}회 로테이션",
+      "rotateKey": "키 로테이션",
+      "keyRotated": "서명 키를 로테이션했습니다(현재 {fingerprint})"
     }
   },
   "tabs": {

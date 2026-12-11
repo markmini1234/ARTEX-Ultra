@@ -3896,7 +3896,7 @@
       "promotedToast": "Promoted to rule v{version}.",
       "defaultChangelog": "Promoted from quarantine",
       "importRule": "Import rule",
-      "hint": "Paste Sigma YAML. Invalid documents stay in quarantine with a rejection reason.",
+      "hint": "Paste Sigma YAML or a STIX 2.1 bundle. Invalid documents stay in quarantine with a rejection reason.",
       "source": "Source",
       "noSource": "No source",
       "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
@@ -4032,7 +4032,14 @@
       "diffField": "Field",
       "diffFrom": "From",
       "diffTo": "To",
-      "diffUnavailable": "The previous release predates stored payloads, so it cannot be compared."
+      "diffUnavailable": "The previous release predates stored payloads, so it cannot be compared.",
+      "signingKeyTitle": "Release signing key",
+      "signingKeyHint": "New packages announce the successor key so a node can pin it before rotation. Rotating promotes that key and records the change.",
+      "currentKey": "Current",
+      "nextKey": "Next",
+      "rotationsCount": "{count} rotations",
+      "rotateKey": "Rotate key",
+      "keyRotated": "Signing key rotated (now {fingerprint})"
     }
   },
   "tabs": {

@@ -3896,7 +3896,7 @@
       "promotedToast": "ルール v{version} に昇格しました。",
       "defaultChangelog": "隔離領域から昇格",
       "importRule": "ルールをインポート",
-      "hint": "Sigma YAML を貼り付けてください。形式が不正な場合は却下理由とともに隔離領域に残ります。",
+      "hint": "Sigma YAML または STIX 2.1 バンドルを貼り付けてください。形式が不正な場合は却下理由とともに隔離領域に残ります。",
       "source": "ソース",
       "noSource": "ソースなし",
       "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
@@ -4032,7 +4032,14 @@
       "diffField": "フィールド",
       "diffFrom": "変更前",
       "diffTo": "変更後",
-      "diffUnavailable": "前回のリリースはペイロード保存前のため比較できません。"
+      "diffUnavailable": "前回のリリースはペイロード保存前のため比較できません。",
+      "signingKeyTitle": "リリース署名鍵",
+      "signingKeyHint": "新しいパッケージは後継鍵を告知するため、ノードはローテーション前に固定できます。ローテーションするとその鍵を昇格し、変更を記録します。",
+      "currentKey": "現在",
+      "nextKey": "次",
+      "rotationsCount": "{count} 回ローテーション",
+      "rotateKey": "鍵をローテーション",
+      "keyRotated": "署名鍵をローテーションしました（現在 {fingerprint}）"
     }
   },
   "tabs": {

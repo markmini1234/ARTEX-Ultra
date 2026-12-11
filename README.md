@@ -60,10 +60,10 @@ ARTEX Ultra is the result of a security-evolution program. Phase 0 audited the e
 - **Detection validation (C05, shipped)** — an authorized plan records owner, window, asset scope and stop conditions; only an approved, complete plan can run. Observed results are imported and turned into detection rate, false-positive rate, missed cases, average alert latency and evidence completeness — always with their denominators.
 - **Connector import and stop conditions (shipped)** — results can be imported as CSV, JSONL or Syslog (RFC5424/RFC3164). The parser is the only place that turns untrusted export text into records; unreadable lines come back with their line number and a reason instead of disappearing. A running test can be stopped, and the stop reason is kept with the run.
 - **Security evolution (C06, shipped)** — validation misses and false positives become deduplicated findings; a finding advances only through an approved proposal that carries a test plan and a rollback plan; the resulting release package is Ed25519-signed, verifiable, and can be rolled back to the previous release.
-- **Regression gate and version diff (shipped)** — a release re-runs the whole safety-lab suite first and is refused if any scenario regressed; the evaluation is recorded even when it refuses. Each package stores the exact signed payload, so verification does not drift when a proposal is edited later, and a version diff compares those signed bytes rather than current text.
-- **Signed packages a node can install (shipped)** — the payload now carries the active rule bodies, and `artex-release` verifies signature and hash before writing anything. A tampered or oversized package is refused with the target directory untouched; a path-traversal rule name cannot escape it.
+- **Regression gate and version diff (shipped)** — a release re-runs the whole safety-lab suite first and is refused if any scenario regressed; for a finding produced by detection validation, the gate also requires a completed re-run of that plan in which the same case now behaves as expected. The evaluation is recorded even when it refuses. Each package stores the exact signed payload, so verification does not drift when a proposal is edited later, and a version diff compares those signed bytes rather than current text.
+- **Signed policy bundle and key rotation (shipped)** — the payload carries the active rule bodies, the enabled tool-call policies and the target allow/block list, and `artex-release` verifies signature and hash before writing anything. A package announces the next signing key, so a node can pin the successor before rotation; rotating promotes that key and appends a rotation record. A tampered or oversized package is refused with the target directory untouched; a path-traversal rule name cannot escape it.
 
-Phase 0 also produced the current-state audit and gap analysis the rest of the program is sequenced against. Later phases (YARA/Suricata/TAXII adapters, vendor SOC connectors, multi-tenant rollout, policy-bundle distribution) remain tracked and are not claimed as shipped.
+Phase 0 also produced the current-state audit and gap analysis the rest of the program is sequenced against. Later phases (YARA/Suricata/TAXII adapters, vendor SOC connectors, multi-tenant rollout) remain tracked and are not claimed as shipped.
 
 ### Screens
 
@@ -77,6 +77,11 @@ Real captures of the shipped page (System → Threat intel), taken against a loc
 <p align="center">
   <img src="screenshots/en/imports.png" width="900" alt="Import quarantine with pending, promoted and rejected entries"><br>
   <sub><b>Imports (quarantine)</b> — every document lands here first. Valid rules wait for review, and a malformed one stays behind with the parser's reason attached instead of disappearing.</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/en/stix-import.png" width="900" alt="STIX 2.1 bundle import with a source, format and JSON payload"><br>
+  <sub><b>STIX 2.1 import</b> — a bundle is parsed as untrusted input: every object is validated into quarantine, the indicators it carries are normalized into the IOC table, and one bad object is rejected with its reason instead of taking the whole feed down.</sub>
 </p>
 
 <p align="center">
@@ -111,7 +116,7 @@ Real captures of the shipped page (System → Threat intel), taken against a loc
 
 <p align="center">
   <img src="screenshots/en/validation-evolution.png" width="900" alt="Authorized detection validation and the signed evolution chain"><br>
-  <sub><b>Validation &amp; evolution</b> — an approved plan with its measured detection / false-positive / evidence rates, the findings it produced, and the signed releases that came out of approved proposals. Each release shows its regression-gate result (<code>0/8 regressed</code>) and its version diff.</sub>
+  <sub><b>Validation &amp; evolution</b> — an approved plan with its measured detection / false-positive / evidence rates, the findings it produced, and the signed releases that came out of approved proposals. Each release shows its regression-gate result (<code>0/9 regressed</code>) and its version diff; the signing-key card shows the current key, the announced successor and the rotation count.</sub>
 </p>
 
 ---

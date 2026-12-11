@@ -3896,7 +3896,7 @@
       "promotedToast": "已提升为规则 v{version}。",
       "defaultChangelog": "从隔离区提升",
       "importRule": "导入规则",
-      "hint": "粘贴 Sigma YAML。格式不合法会连同拒绝原因留在隔离区。",
+      "hint": "粘贴 Sigma YAML 或 STIX 2.1 bundle。格式不合法会连同拒绝原因留在隔离区。",
       "source": "情报源",
       "noSource": "不关联情报源",
       "placeholder": "title: ...\\nid: ...\\nlogsource: ...\\ndetection: ...",
@@ -4032,7 +4032,14 @@
       "diffField": "字段",
       "diffFrom": "原值",
       "diffTo": "新值",
-      "diffUnavailable": "上一版本未存证签名载荷，无法比较。"
+      "diffUnavailable": "上一版本未存证签名载荷，无法比较。",
+      "signingKeyTitle": "发布签名密钥",
+      "signingKeyHint": "新发布包会携带下一把公钥，节点可提前固定；轮换会启用该密钥并记录本次变更。",
+      "currentKey": "当前",
+      "nextKey": "下一把",
+      "rotationsCount": "已轮换 {count} 次",
+      "rotateKey": "轮换密钥",
+      "keyRotated": "签名密钥已轮换（当前 {fingerprint}）"
     }
   },
   "tabs": {
