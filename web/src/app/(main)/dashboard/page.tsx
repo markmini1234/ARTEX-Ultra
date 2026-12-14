@@ -65,12 +65,12 @@ function fmtTokens(n: number): string {
 }
 
 const ASSET_COLORS: Record<string, string> = {
-  root_domain: "bg-blue-500",
-  ip: "bg-indigo-400",
-  subdomain: "bg-violet-500",
-  app: "bg-orange-400",
-  service: "bg-cyan-500",
-  endpoint: "bg-emerald-500",
+  root_domain: "bg-teal-600",
+  ip: "bg-sky-700",
+  subdomain: "bg-teal-400",
+  app: "bg-violet-400",
+  service: "bg-amber-500",
+  endpoint: "bg-red-500",
 };
 
 function statusColor(code: number): string {

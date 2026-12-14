@@ -89,7 +89,9 @@ eksternal supaya tetap utuh di lokasi client yang tanpa internet.
 
 /* Panel sampul (login/setup): ground gelap, grid survei, satu lampu dingin — bukan slab teal penuh,
    karena teal di konsol dipakai sebagai sinyal, bukan latar. */
-.dark:root[data-theme-preset="hexstrike"] .case-panel {
+/* Panel sampul selalu gelap di kedua mode — poster case-file, bukan bidang tema. Teks dan logo di
+   dalamnya karena itu memakai warna tetap, bukan token mode. */
+:root[data-theme-preset="hexstrike"] .case-panel {
   background-color: #060b0d;
   background-image:
     radial-gradient(34rem 26rem at 30% 12%, rgb(95 227 196 / 0.16), transparent 62%),
@@ -97,7 +99,10 @@ eksternal supaya tetap utuh di lokasi client yang tanpa internet.
     linear-gradient(90deg, rgb(160 220 210 / 0.05) 1px, transparent 1px);
   background-size: auto, 40px 40px, 40px 40px;
   box-shadow: inset -1px 0 0 #162225;
+  color: #e9f2f0;
 }
+:root[data-theme-preset="hexstrike"] .case-panel .case-stamp { color: #5fe3c4; }
+:root[data-theme-preset="hexstrike"] .case-panel .case-note { color: #80908e; }
 .case-stamp {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11px;

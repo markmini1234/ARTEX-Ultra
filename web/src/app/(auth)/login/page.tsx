@@ -101,8 +101,8 @@ export default function LoginPage() {
           <img src="/logo.png" alt="ARTEX" width={160} height={160} className="relative brightness-0 invert" />
         </div>
         <div className="space-y-2">
-          <p className="case-stamp text-primary">Autonomous engagement console</p>
-          <p className="max-w-56 text-xs leading-relaxed text-muted-foreground">
+          <p className="case-stamp">Autonomous engagement console</p>
+          <p className="case-note max-w-56 text-xs leading-relaxed">
             Runs inside the mission gate. Every action is recorded by the control plane.
           </p>
         </div>
