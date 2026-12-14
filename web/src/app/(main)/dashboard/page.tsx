@@ -125,9 +125,9 @@ export default function DashboardPage() {
   const dailyTrendConfig = React.useMemo(
     () =>
       ({
-        input: { label: t("chartInput"), color: "hsl(217 91% 60%)" },
-        output: { label: t("chartOutput"), color: "hsl(263 70% 60%)" },
-        cacheRead: { label: t("chartCacheRead"), color: "hsl(160 60% 45%)" },
+        input: { label: t("chartInput"), color: "#5fe3c4" },
+        output: { label: t("chartOutput"), color: "#7fb8d8" },
+        cacheRead: { label: t("chartCacheRead"), color: "#a99af0" },
       }) satisfies ChartConfig,
     [t],
   );
