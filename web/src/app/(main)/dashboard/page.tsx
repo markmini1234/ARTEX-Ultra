@@ -65,12 +65,12 @@ function fmtTokens(n: number): string {
 }
 
 const ASSET_COLORS: Record<string, string> = {
-  root_domain: "bg-blue-500",
-  ip: "bg-indigo-400",
-  subdomain: "bg-violet-500",
-  app: "bg-orange-400",
-  service: "bg-cyan-500",
-  endpoint: "bg-emerald-500",
+  root_domain: "bg-teal-600",
+  ip: "bg-sky-700",
+  subdomain: "bg-teal-400",
+  app: "bg-violet-400",
+  service: "bg-amber-500",
+  endpoint: "bg-red-500",
 };
 
 function statusColor(code: number): string {
@@ -125,9 +125,9 @@ export default function DashboardPage() {
   const dailyTrendConfig = React.useMemo(
     () =>
       ({
-        input: { label: t("chartInput"), color: "hsl(217 91% 60%)" },
-        output: { label: t("chartOutput"), color: "hsl(263 70% 60%)" },
-        cacheRead: { label: t("chartCacheRead"), color: "hsl(160 60% 45%)" },
+        input: { label: t("chartInput"), color: "#5fe3c4" },
+        output: { label: t("chartOutput"), color: "#7fb8d8" },
+        cacheRead: { label: t("chartCacheRead"), color: "#a99af0" },
       }) satisfies ChartConfig,
     [t],
   );
