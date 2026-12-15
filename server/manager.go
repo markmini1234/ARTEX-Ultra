@@ -366,6 +366,19 @@ func (m *Manager) Enrich() *enrich.Engine { return m.enrich }
 // NewManager connects to PostgreSQL and, if proxyAddr is non-empty, starts the
 // traffic-recording proxy. PostgreSQL is required (it is the single data source).
 func NewManager(dir, proxyAddr string) (*Manager, error) {
+	return newManager(dir, proxyAddr, controlKeyDir(dir))
+}
+
+// NewManagerWithKeyDir creates a manager whose control-plane keys are persisted
+// outside the browsable data directory.
+func NewManagerWithKeyDir(dir, proxyAddr, keyDir string) (*Manager, error) {
+	return newManager(dir, proxyAddr, keyDir)
+}
+
+// newManager lets the production entrypoint keep control-plane keys beside the
+// executable while tests can provide an isolated key directory. keyDir must not
+// be a descendant of dir because dir is exposed through /api/workspace/*.
+func newManager(dir, proxyAddr, keyDir string) (*Manager, error) {
 	// Resolve the data dir to an ABSOLUTE path up front. Every data path derives
 	// from it — notably the MITM CA cert, whose path is injected into worker shells
 	// (SSL_CERT_FILE/CURL_CA_BUNDLE) and read by WebFetch. A relative path (the
@@ -376,6 +389,18 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 		dir = abs
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, err
+	}
+	if abs, err := filepath.Abs(keyDir); err == nil {
+		keyDir = abs
+	}
+	if err := validateControlKeyDir(keyDir, dir); err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(keyDir, 0o700); err != nil {
+		return nil, fmt.Errorf("create control key directory: %w", err)
+	}
+	if err := migrateControlKeys(dir, keyDir); err != nil {
 		return nil, err
 	}
 	dsn, source, err := pgdb.DSN()
@@ -400,15 +425,15 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 	// Credentials stored in settings and sec_sources are encrypted with a key that
 	// lives beside the binary, not in the database. A DB dump alone then does not
 	// reveal API keys or feed tokens.
-	secretKeyDir := filepath.Join(dir, "secrets")
+	secretKeyDir := filepath.Join(keyDir, "secrets")
 	secretBox, err := secretbox.LoadOrCreateKey(secretKeyDir)
 	if err != nil {
 		pg.Close()
 		return nil, fmt.Errorf("load secret encryption key: %w", err)
 	}
 	pg.WithSecrets(secretBox)
-	releaseKeyPath := filepath.Join(dir, "release-signing.key")
-	releaseNextKeyPath := filepath.Join(dir, "release-signing.next.key")
+	releaseKeyPath := filepath.Join(keyDir, "release-signing.key")
+	releaseNextKeyPath := filepath.Join(keyDir, "release-signing.next.key")
 	releaseKey, err := release.LoadOrCreateKey(releaseKeyPath)
 	if err != nil {
 		pg.Close()
@@ -2006,6 +2031,12 @@ func (m *Manager) rotateReleaseKey(actor string) (current, next string, err erro
 	}
 	if err := release.WriteKey(m.releaseNextKeyPath, newNext); err != nil {
 		return "", "", fmt.Errorf("write next signing key: %w", err)
+	}
+	if err := mirrorControlKey(m.releaseKeyPath, filepath.Join(m.dir, "release-signing.key")); err != nil {
+		return "", "", fmt.Errorf("mirror current signing key for rollback: %w", err)
+	}
+	if err := mirrorControlKey(m.releaseNextKeyPath, filepath.Join(m.dir, "release-signing.next.key")); err != nil {
+		return "", "", fmt.Errorf("mirror next signing key for rollback: %w", err)
 	}
 	m.releaseKey = promoted
 	m.releaseNextKey = newNext
