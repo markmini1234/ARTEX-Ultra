@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -10,7 +11,59 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/guard"
 )
+
+func TestEnsureSchemaForcesObjectType(t *testing.T) {
+	schema := ensureSchema(json.RawMessage(`{"properties":{"arg":{"type":"string"}}}`))
+	if schema["type"] != "object" {
+		t.Fatalf("schema type=%v", schema["type"])
+	}
+}
+
+func TestCustomToolRejectsMissingOrRevokedAgentBinding(t *testing.T) {
+	dsn, _, err := db.DSN()
+	if err != nil {
+		t.Skipf("no database config: %v", err)
+	}
+	pg, err := db.Open(dsn)
+	if err != nil {
+		t.Skipf("postgres unavailable: %v", err)
+	}
+	defer pg.Close()
+
+	key := fmt.Sprintf("binding_probe_%d", time.Now().UnixNano())
+	schema := json.RawMessage(`{"type":"object","properties":{"args":{"type":"string"}}}`)
+	execRaw := json.RawMessage(`{"method":"GET","url":"https://example.test"}`)
+	agents := json.RawMessage(`["worker"]`)
+	if _, err := pg.Exec(`INSERT INTO tools(key, system, description, schema, agents, enabled, kind, exec, deferred) VALUES ($1,false,'probe',$2,$3,true,'http',$4,false)`, key, schema, agents, execRaw); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _, _ = pg.Exec(`DELETE FROM tools WHERE key=$1`, key) })
+
+	s := &Server{m: &Manager{pg: pg}}
+	row, err := pg.GetTool(key)
+	if err != nil || row == nil {
+		t.Fatalf("get tool: %v %#v", err, row)
+	}
+	tool := s.buildCustomTool(row)
+
+	res, err := tool.Call(t.Context(), json.RawMessage(`{}`), nil)
+	if err != nil || !res.IsError || !strings.Contains(res.Flatten(), "当前智能体") {
+		t.Fatalf("missing identity result=%q error=%v", res.Flatten(), err)
+	}
+
+	if _, err := pg.Exec(`UPDATE tools SET agents='[]'::jsonb WHERE key=$1`, key); err != nil {
+		t.Fatal(err)
+	}
+	ctx := guard.WithAgentKey(t.Context(), "worker")
+	res, err = tool.Call(ctx, json.RawMessage(`{}`), nil)
+	if err != nil || !res.IsError || !strings.Contains(res.Flatten(), "当前智能体") {
+		t.Fatalf("revoked binding result=%q error=%v", res.Flatten(), err)
+	}
+}
 
 func TestRenderTemplateCommand(t *testing.T) {
 	// command: string params shell-quoted; array → JSON (also quoted).
@@ -106,6 +159,7 @@ print("env_target=" + os.environ.get("TOOL_TARGET",""))
 print("port=" + str(a["port"]))
 `
 	out, err := execPython(context.Background(), interp, "test", code,
+		json.RawMessage(`{"port":8080,"target":"example.com"}`),
 		map[string]any{"target": "example.com", "port": float64(8080)},
 		t.TempDir(), nil, 10*time.Second)
 	if err != nil {

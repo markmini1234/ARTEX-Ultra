@@ -30,7 +30,7 @@ type tracedCall struct {
 	audit     db.InterceptAudit
 	claimed   bool
 	ambiguous bool
-	complete  completion
+	complete  []completion
 }
 
 // Trace belongs to ONE Prompt invocation. SDK v0.3.6 hooks omit the tool ID;
@@ -118,7 +118,7 @@ func (t *Trace) bind(id string, f completion) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if c := t.calls[id]; c != nil {
-		c.complete = f
+		c.complete = append(c.complete, f)
 	}
 }
 
@@ -127,7 +127,7 @@ func (t *Trace) Complete(id, output string, isError bool) {
 	c := t.calls[id]
 	delete(t.calls, id)
 	t.mu.Unlock()
-	if c == nil || c.complete == nil {
+	if c == nil || len(c.complete) == 0 {
 		return
 	}
 	status := "succeeded"
@@ -135,7 +135,9 @@ func (t *Trace) Complete(id, output string, isError bool) {
 		status = "failed"
 	}
 	out, cut := bounded(output, outputLimit)
-	c.complete(status, out, cut)
+	for _, complete := range c.complete {
+		complete(status, out, cut)
+	}
 }
 
 // Finish marks missing results unknown, never successful. The tool may have
@@ -146,8 +148,8 @@ func (t *Trace) Finish() {
 	t.calls = make(map[string]*tracedCall)
 	t.mu.Unlock()
 	for _, c := range calls {
-		if c.complete != nil {
-			c.complete("unknown", "执行结束但未收到工具结果", false)
+		for _, complete := range c.complete {
+			complete("unknown", "执行结束但未收到工具结果", false)
 		}
 	}
 }

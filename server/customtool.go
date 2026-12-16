@@ -6,7 +6,6 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
-	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -17,7 +16,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Autumn-27/artex/customexec"
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/guard"
 	"github.com/Autumn-27/artex/security/sandbox"
 	"github.com/Autumn-27/norma/permission"
 	actool "github.com/Autumn-27/norma/tool"
@@ -279,24 +280,69 @@ func (s *Server) customTools() ([]actool.CoreTool, error) {
 // {args:string} (薄壳工具), so command/http templates can use {args}.
 func (s *Server) buildCustomTool(t *db.Tool) actool.CoreTool {
 	schema := ensureSchema(t.Schema)
-	key, kind, execRaw := t.Key, t.Kind, t.Exec
+	if t.Kind == "command" || t.Kind == "script" {
+		schema = customexec.WithGuardBindingProperty(schema)
+	}
+	key := t.Key
+	initialKind := t.Kind
 	run := func(ctx context.Context, in json.RawMessage, tc *actool.ToolContext) (actool.Result, error) {
+		// Resolve the executable definition at call time. A process-capable closure
+		// always requires the immutable plan injected by the guard, even if the row
+		// changes kind before dispatch.
+		current, err := s.m.pg.GetTool(key)
+		if err != nil {
+			return actool.Errorf("读取自定义工具失败: " + err.Error()), nil
+		}
+		if current == nil || current.System || !current.Enabled {
+			return actool.Errorf("自定义工具已删除或停用: " + key), nil
+		}
+		agentKey := strings.TrimSpace(guard.AgentKey(ctx))
+		if agentKey == "" || !contains(current.Agents, agentKey) {
+			return actool.Errorf("自定义工具已不再绑定到当前智能体: " + key), nil
+		}
+		initialProcess := initialKind == "command" || initialKind == "script"
+		currentProcess := current.Kind == "command" || current.Kind == "script"
+		if initialProcess || currentProcess || customexec.HasGuardBinding(in) {
+			clean, binding, consumeErr := customexec.ConsumeGuardBinding(in)
+			if consumeErr != nil || binding.Tool != key || binding.Kind != current.Kind || binding.Revision != current.Revision {
+				return actool.Errorf("自定义工具执行计划已变化或未经安全审批，请重试"), nil
+			}
+			interpreter := binding.Interpreter
+			if current.Kind == "script" {
+				interpreter = s.pythonInterpreter()
+				if strings.TrimSpace(interpreter) == "" || interpreter != binding.Interpreter {
+					return actool.Errorf("自定义工具执行计划已变化或未经安全审批，请重试"), nil
+				}
+			}
+			plan, planErr := customexec.ResolveProcessPlan(key, current.Kind, current.Exec, current.Schema, clean, interpreter)
+			if planErr != nil ||
+				customexec.InputDigest(plan.ResolvedInput) != binding.InputDigest ||
+				plan.Command != binding.Command || plan.Interpreter != binding.Interpreter {
+				return actool.Errorf("自定义工具执行计划已变化或未经安全审批，请重试"), nil
+			}
+			switch current.Kind {
+			case "command":
+				return s.runRenderedCommandTool(ctx, current.Exec, binding.Command, tc)
+			case "script":
+				return s.runScriptToolWithInterpreter(ctx, key, current.Exec, plan.ResolvedInput, plan.Params, binding.Interpreter, tc)
+			default:
+				return actool.Errorf("自定义工具执行计划已变化或未经安全审批，请重试"), nil
+			}
+		}
+
+		resolved := customexec.ApplyScalarDefaults(in, ensureSchema(current.Schema))
 		var params map[string]any
-		if len(in) > 0 {
-			_ = json.Unmarshal(in, &params)
+		if len(resolved) > 0 {
+			_ = json.Unmarshal(resolved, &params)
 		}
 		if params == nil {
 			params = map[string]any{}
 		}
-		switch kind {
-		case "command":
-			return s.runCommandTool(ctx, execRaw, params, tc)
-		case "script":
-			return s.runScriptTool(ctx, key, execRaw, params, tc)
+		switch current.Kind {
 		case "http":
-			return s.runHTTPTool(ctx, execRaw, params, tc)
+			return s.runHTTPTool(ctx, current.Exec, params, tc)
 		default:
-			return actool.Errorf("未知自定义工具类型: " + kind), nil
+			return actool.Errorf("未知自定义工具类型: " + current.Kind), nil
 		}
 	}
 	return actool.Build(actool.Spec{
@@ -331,6 +377,7 @@ func ensureSchema(raw json.RawMessage) map[string]any {
 	}
 	props, _ := m["properties"].(map[string]any)
 	if len(props) > 0 {
+		m["type"] = "object"
 		return m
 	}
 	return map[string]any{
@@ -349,7 +396,18 @@ func (s *Server) runCommandTool(ctx context.Context, execRaw json.RawMessage, pa
 	if strings.TrimSpace(spec.Command) == "" {
 		return actool.Errorf("command 为空"), nil
 	}
-	cmd := renderTemplate(spec.Command, params, shellQuote)
+	cmd := customexec.RenderTemplate(spec.Command, params, customexec.ShellQuote)
+	return s.runRenderedCommandTool(ctx, execRaw, cmd, tc)
+}
+
+// runRenderedCommandTool executes the exact command string the guard inspected.
+// It deliberately does not render the template again.
+func (s *Server) runRenderedCommandTool(ctx context.Context, execRaw json.RawMessage, cmd string, tc *actool.ToolContext) (actool.Result, error) {
+	var spec commandExec
+	_ = json.Unmarshal(execRaw, &spec)
+	if strings.TrimSpace(cmd) == "" {
+		return actool.Errorf("command 为空"), nil
+	}
 	// 复用 Bash 也在用的底层 run(经 Bash CoreTool.Call):自动继承安全 floor/超时/
 	// 代理 env/输出溢出。工具与 Bash 平级、共用底层,不经过 Bash 这个工具让模型调。
 	bashIn, _ := json.Marshal(map[string]any{"command": cmd})
@@ -373,13 +431,26 @@ func (s *Server) runCommandTool(ctx context.Context, execRaw json.RawMessage, pa
 // ---------- script(仅 Python):临时文件 + stdin JSON + env ----------
 
 func (s *Server) runScriptTool(ctx context.Context, key string, execRaw json.RawMessage, params map[string]any, tc *actool.ToolContext) (actool.Result, error) {
+	interp := s.pythonInterpreter()
+	if interp == "" {
+		return actool.Errorf("未配置且未检测到 python 解释器(在系统配置里设置)"), nil
+	}
+	paramsJSON, err := json.Marshal(params)
+	if err != nil {
+		return actool.Errorf("script 参数编码失败: " + err.Error()), nil
+	}
+	return s.runScriptToolWithInterpreter(ctx, key, execRaw, paramsJSON, params, interp, tc)
+}
+
+// runScriptToolWithInterpreter executes with the exact interpreter bound into the
+// guard plan rather than re-reading a mutable setting after approval.
+func (s *Server) runScriptToolWithInterpreter(ctx context.Context, key string, execRaw json.RawMessage, paramsJSON json.RawMessage, params map[string]any, interp string, tc *actool.ToolContext) (actool.Result, error) {
 	var spec scriptExec
 	_ = json.Unmarshal(execRaw, &spec)
 	if strings.TrimSpace(spec.Code) == "" {
 		return actool.Errorf("script code 为空"), nil
 	}
-	interp := s.pythonInterpreter()
-	if interp == "" {
+	if strings.TrimSpace(interp) == "" {
 		return actool.Errorf("未配置且未检测到 python 解释器(在系统配置里设置)"), nil
 	}
 	workDir := s.m.dir
@@ -390,7 +461,7 @@ func (s *Server) runScriptTool(ctx context.Context, key string, execRaw json.Raw
 		}
 		sessionEnv = tc.Env
 	}
-	body, err := execPython(ctx, interp, key, spec.Code, params, workDir, sessionEnv, timeoutOr(spec.TimeoutMs, 120000))
+	body, err := execPython(ctx, interp, key, spec.Code, paramsJSON, params, workDir, sessionEnv, timeoutOr(spec.TimeoutMs, 120000))
 	if err != nil {
 		return actool.Errorf(err.Error()), nil
 	}
@@ -400,7 +471,7 @@ func (s *Server) runScriptTool(ctx context.Context, key string, execRaw json.Raw
 // execPython writes the code to a temp .py under workDir/.tools, runs it via interp
 // with the params JSON on stdin + scalar params mirrored to TOOL_<NAME> env, and
 // returns combined stdout+stderr (with a timeout/exit note). Standalone + testable.
-func execPython(ctx context.Context, interp, key, code string, params map[string]any, workDir string, sessionEnv []string, timeout time.Duration) (string, error) {
+func execPython(ctx context.Context, interp, key, code string, paramsJSON json.RawMessage, params map[string]any, workDir string, sessionEnv []string, timeout time.Duration) (string, error) {
 	toolsDir := filepath.Join(workDir, ".tools")
 	if err := os.MkdirAll(toolsDir, 0o755); err != nil {
 		return "", err
@@ -425,8 +496,7 @@ func execPython(ctx context.Context, interp, key, code string, params map[string
 			env = append(env, "TOOL_"+strings.ToUpper(k)+"="+sv)
 		}
 	}
-	pj, _ := json.Marshal(params)
-	body, err := sandbox.Run(runCtx, sandbox.Request{WorkingDir: workDir, Env: env, Stdin: bytes.NewReader(pj), Timeout: timeout, Argv: []string{interp, tmp}})
+	body, err := sandbox.Run(runCtx, sandbox.Request{WorkingDir: workDir, Env: env, Stdin: bytes.NewReader(paramsJSON), Timeout: timeout, Argv: []string{interp, tmp}})
 	if err != nil {
 		return "", err
 	}
@@ -445,13 +515,13 @@ func (s *Server) runHTTPTool(ctx context.Context, execRaw json.RawMessage, param
 	if method == "" {
 		method = "GET"
 	}
-	rawURL := renderTemplate(spec.URL, params, identity)
+	rawURL := customexec.RenderTemplate(spec.URL, params, identity)
 	if strings.TrimSpace(rawURL) == "" {
 		return actool.Errorf("http url 为空"), nil
 	}
 	var bodyReader io.Reader
 	if spec.Body != "" {
-		bodyReader = strings.NewReader(renderTemplate(spec.Body, params, identity))
+		bodyReader = strings.NewReader(customexec.RenderTemplate(spec.Body, params, identity))
 	}
 	runCtx, cancel := context.WithTimeout(ctx, timeoutOr(spec.TimeoutMs, 30000))
 	defer cancel()
@@ -460,7 +530,7 @@ func (s *Server) runHTTPTool(ctx context.Context, execRaw json.RawMessage, param
 		return actool.Errorf(err.Error()), nil
 	}
 	for k, v := range spec.Headers {
-		req.Header.Set(k, renderTemplate(v, params, identity))
+		req.Header.Set(k, customexec.RenderTemplate(v, params, identity))
 	}
 	client := &http.Client{Timeout: timeoutOr(spec.TimeoutMs, 30000)}
 	if tr := s.httpProxyTransport(spec); tr != nil {
@@ -512,41 +582,19 @@ func (s *Server) httpProxyTransport(spec httpExec) *http.Transport {
 func identity(s string) string { return s }
 
 // shellQuote single-quotes a value for safe shell interpolation.
-func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'" }
+func shellQuote(s string) string { return customexec.ShellQuote(s) }
 
 // renderTemplate replaces {name} placeholders with each param's rendered value.
 func renderTemplate(tmpl string, params map[string]any, quote func(string) string) string {
-	out := tmpl
-	for k, v := range params {
-		out = strings.ReplaceAll(out, "{"+k+"}", quote(valToStr(v)))
-	}
-	return out
+	return customexec.RenderTemplate(tmpl, params, quote)
 }
 
 // valToStr renders a param value: scalars as-is, arrays/objects as compact JSON.
 func valToStr(v any) string {
-	if sv, ok := scalarStr(v); ok {
-		return sv
-	}
-	b, _ := json.Marshal(v)
-	return string(b)
+	return customexec.ValueString(v)
 }
 
 // scalarStr returns (string, true) for scalar values, ("", false) for arrays/objects.
 func scalarStr(v any) (string, bool) {
-	switch x := v.(type) {
-	case string:
-		return x, true
-	case bool:
-		return fmt.Sprintf("%t", x), true
-	case float64:
-		if x == float64(int64(x)) {
-			return fmt.Sprintf("%d", int64(x)), true
-		}
-		return fmt.Sprintf("%g", x), true
-	case nil:
-		return "", true
-	default:
-		return "", false
-	}
+	return customexec.ScalarString(v)
 }

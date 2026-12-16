@@ -23,6 +23,41 @@ import (
 // calls, so judge spend can be queried apart from the worker/planner/main lanes.
 const judgeWorkerLane = "judge"
 
+type guardToolCatalog struct{ pg *db.DB }
+
+func (c guardToolCatalog) GetTool(key string) (*db.Tool, error) {
+	return c.pg.GetTool(key)
+}
+
+// GetToolForAgent mirrors agent.ToolResolve's callable-row filters. Policy must
+// classify the handler present in this session, not a same-named global row that
+// is disabled, hint-only, or bound to another agent.
+func (c guardToolCatalog) GetToolForAgent(key, agentKey string) (*db.Tool, error) {
+	if strings.TrimSpace(agentKey) == "" {
+		return nil, errors.New("missing agent key for tool capability resolution")
+	}
+	row, err := c.pg.GetTool(key)
+	if err != nil || row == nil || row.System {
+		return row, err
+	}
+	if !row.Enabled || row.Kind == "shell" || !contains(row.Agents, agentKey) {
+		return nil, nil
+	}
+	return row, nil
+}
+
+func (c guardToolCatalog) PythonInterpreter() (string, error) {
+	if v, ok, err := c.pg.GetSetting(settingPythonInterp); err != nil {
+		return "", err
+	} else if ok && strings.TrimSpace(v) != "" {
+		return strings.TrimSpace(v), nil
+	}
+	if p := detectPython(); p != "" {
+		return p, nil
+	}
+	return "", errors.New("python interpreter is unavailable")
+}
+
 // chatGuard returns a guard wired with the manager's interceptor, used for chat
 // conversations. Called once per applyLLM so a new LLM config always gets a fresh guard.
 func (s *Server) chatGuard() *guard.Guard {
@@ -36,6 +71,7 @@ func (s *Server) wireRisk(g *guard.Guard) *guard.Guard {
 	if s.m == nil || s.m.pg == nil {
 		return g
 	}
+	g.WithToolCatalog(guardToolCatalog{pg: s.m.pg})
 	g.WithRisk(guard.NewRiskEvaluator(s.m.pg).WithTaint(s.m.taint))
 	g.WithAudit(s.m.audit).WithTaint(s.m.taint)
 	pol := s.m.pg.GetRuntimePolicy()
