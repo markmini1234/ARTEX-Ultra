@@ -2,6 +2,7 @@ package server
 
 import (
 	"log"
+	"sync"
 	"time"
 
 	"github.com/Autumn-27/artex/agent"
@@ -9,6 +10,16 @@ import (
 	"github.com/Autumn-27/artex/llmpool"
 	"github.com/Autumn-27/norma/llm"
 )
+
+// llmHealthPersistWG 追踪所有 fire-and-forget 的熔断状态写库 goroutine
+// (persist/forget)。Manager.Close 在关库前排空它,避免与 pg.Close 竞争。
+// s.llmHealth 只挂在 Server 上(晚于 Manager 创建、无反向引用),
+// 故用包级 WG 而非 per-registry。
+var llmHealthPersistWG sync.WaitGroup
+
+// drainLLMHealthPersist 等待所有 llmpool 状态写库 goroutine 退出。
+// Manager.Close 在 m.pg.Close 之前调用。
+func drainLLMHealthPersist() { llmHealthPersistWG.Wait() }
 
 // LLM 轮询(故障转移)的服务端接线。设计见 docs/LLM轮询设计.md：
 //   - 全局激活配置这条路径(agent 未绑定、任务未 pin)才轮询;
@@ -29,14 +40,14 @@ func newLLMHealthRegistry(pg *db.DB) *llmpool.Registry {
 			t := st.OpenUntil
 			h.OpenUntil = &t
 		}
-		go func() {
+		llmHealthPersistWG.Go(func() {
 			if err := pg.SaveLLMHealth(h); err != nil {
 				log.Printf("[llmpool] failed to persist circuit breaker state: %v", err)
 			}
-		}()
+		})
 	}
 	forget := func(id int64) {
-		go func() { _ = pg.ClearLLMHealth(id) }()
+		llmHealthPersistWG.Go(func() { _ = pg.ClearLLMHealth(id) })
 	}
 	reg := llmpool.NewRegistry(persist, forget)
 	// Restore only windows that haven't expired (LoadLLMHealth filters), so a

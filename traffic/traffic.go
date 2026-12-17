@@ -397,14 +397,25 @@ func (t *Traffic) CACertPath() string {
 // Start runs the proxy (blocking); run in a goroutine.
 func (t *Traffic) Start() error { return t.proxy.Start() }
 
-// Close waits for background tree reclamation to finish before closing the
-// index, so shutdown never leaves a goroutine unlinking files out from under a
-// removed data directory. Index-space reclamation is signalled to stop first:
-// it holds a whole minutes-long budget, and finishing it is never worth delaying
-// shutdown for — the next deletion resumes it.
+// Close stops traffic capture and waits for background tree reclamation to
+// finish before closing the index, so shutdown never leaves a goroutine
+// unlinking files out from under a removed data directory. Index-space
+// reclamation is signalled to stop first: it holds a whole minutes-long
+// budget, and finishing it is never worth delaying shutdown for — the next
+// deletion resumes it. The mitmproxy listener is shut down (gracefully, with
+// a bounded timeout and a force-close fallback) so its serve loop and any
+// in-flight hooks wind down before the DB dependency goes away.
 func (t *Traffic) Close() error {
 	if t.closed != nil {
 		t.closeOnce.Do(func() { close(t.closed) })
+	}
+	if t.proxy != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := t.proxy.Shutdown(ctx); err != nil {
+			log.Printf("[traffic] proxy shutdown: %v (forcing close)", err)
+			t.proxy.Close()
+		}
 	}
 	t.reaping.Wait()
 	return t.db.Close()
