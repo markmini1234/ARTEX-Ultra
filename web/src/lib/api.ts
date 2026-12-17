@@ -1433,8 +1433,8 @@ export const api = {
   securityRule: (id: number) => get<{ rule: DetectionRule; versions: RuleVersion[] }>(`/v1/security/rules/${id}`),
   securityRuleVersion: (id: number, version: number) =>
     get<RuleVersion>(`/v1/security/rules/${id}/versions/${version}`),
-  securityTransitionRule: (id: number, status: RuleStatus) =>
-    post<DetectionRule>(`/v1/security/rules/${id}/transition`, { status }),
+  securityTransitionRule: (id: number, status: RuleStatus, version: number) =>
+    post<DetectionRule>(`/v1/security/rules/${id}/transition`, { status, version }),
   securityRollbackRule: (id: number, version: number) =>
     post<DetectionRule>(`/v1/security/rules/${id}/rollback`, { version }),
   securityIndicators: (type?: ThreatIndicator["type"]) => {
