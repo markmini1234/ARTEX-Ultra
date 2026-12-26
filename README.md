@@ -2,7 +2,7 @@
 
 # 🛡️ ARTEX Ultra
 
-### Autonomous pentesting · Self-defending runtime · Fully auditable
+### Autonomous pentesting · Self-defending runtime · Passive WAF visibility · Fully auditable
 
 **A self-defending security agent platform** (Go backend + Next.js frontend): LLM multi-agent penetration testing, wrapped in a policy gate that explains and audits every tool call.
 
@@ -28,7 +28,7 @@ English · [한국어](README.ko.md) · [中文](README.zh.md) · [Español](REA
 
 <img src="screenshots/en/dashboard.png" alt="ARTEX Ultra dashboard" width="900">
 
-<sub>Multi-agent pentest · runtime guard · threat intel · hash-chained audit — one Go binary.</sub>
+<sub>Multi-agent pentest · runtime guard · passive WAF visibility · threat intel · hash-chained audit — one Go binary.</sub>
 
 </div>
 
@@ -66,7 +66,9 @@ Ultra keeps that engine and hardens the surrounding runtime. The threat model is
 
 ## What Ultra adds
 
-ARTEX Ultra is the result of a security-evolution program. Phase 0 audited the existing engine and froze the architecture; Phase 1 shipped the first vertical slice of the threat-intelligence hub. The full design is in [`docs/security-evolution/`](docs/security-evolution/).
+ARTEX Ultra is the result of an ongoing security-evolution program. The initial audit froze the architecture; the current fork ships controls across threat intelligence, tool execution, target assessment, passive network visibility, local model routing and audit validation. The full design is in [`docs/security-evolution/`](docs/security-evolution/).
+
+> **Current focus:** passive WAF classification in the Traffic view, explainable honeypot target assessment, discovery of local model gateways, optional sandboxed tool execution and fail-closed runtime guardrails.
 
 - **Threat-intelligence hub (C01, shipped)** — register feeds with their license and trust level, import detection content into a quarantine area, normalize and validate it once at the boundary, keep every rule body as an immutable version, and require an explicit approval before a rule can become `active`. Detection rules never jump from import straight to production, and rolling back appends a new version instead of rewriting history.
 - **Scheduled feed pulls (shipped)** — `http`, `taxii` and `file` sources can be fetched on a per-source interval; TAXII 2.1 responses are paginated and wrapped into the same object-level STIX validator. TAXII keeps a per-source `added_after` cursor and advances it only after a successful or partial run, so routine syncs fetch increments instead of the whole collection. Bodies are size-bounded, redirects cannot downgrade to a non-http scheme, and every run records whether it was manual or scheduled plus the source's last status and error.
