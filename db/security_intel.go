@@ -41,6 +41,7 @@ var (
 	ErrSecurityImportNotFound  = errors.New("rule import not found")
 	ErrSecurityInvalidState    = errors.New("invalid state transition")
 	ErrSecurityVersionNotFound = errors.New("rule version not found")
+	ErrSecurityStaleVersion    = errors.New("rule version changed")
 )
 
 func isUniqueViolation(err error) bool { return taskCategoryUniqueViolation(err) }
@@ -1007,6 +1008,13 @@ RETURNING id, current_version, status`, DefaultTenant, rule.ExternalID, rule.Nam
 	if err != nil {
 		return nil, 0, err
 	}
+	// Serialize content replacement with approval/activation and rollback. The
+	// upsert above locks conflicting rows, but an inserted row needs the same
+	// explicit lock before the version/state update sequence below.
+	if err := tx.QueryRow(`SELECT id FROM sec_detection_rules WHERE tenant_id=$1 AND id=$2 FOR UPDATE`,
+		DefaultTenant, ruleID).Scan(&ruleID); err != nil {
+		return nil, 0, err
+	}
 	if currentVersion > 0 {
 		if err := tx.QueryRow(`SELECT content_hash FROM sec_rule_versions WHERE rule_id=$1 AND version=$2`,
 			ruleID, currentVersion).Scan(&currentHash); err != nil {
@@ -1042,15 +1050,16 @@ WHERE tenant_id=$1 AND id=$2`,
 		DefaultTenant, importID, actor); err != nil {
 		return nil, 0, err
 	}
-	if err := tx.Commit(); err != nil {
-		return nil, 0, err
-	}
-
-	saved, err := d.GetDetectionRule(ruleID)
+	saved, err := scanDetectionRule(tx.QueryRow(`
+SELECT `+detectionRuleCols+` FROM sec_detection_rules
+WHERE tenant_id=$1 AND id=$2`, DefaultTenant, ruleID))
 	if err != nil {
 		return nil, 0, err
 	}
-	return saved, nextVersion, nil
+	if err := tx.Commit(); err != nil {
+		return nil, 0, err
+	}
+	return &saved, nextVersion, nil
 }
 
 // RejectRuleImport marks a quarantine entry as rejected with a reason.
@@ -1145,13 +1154,25 @@ var allowedRuleTransition = map[string][]string{
 
 // TransitionDetectionRule moves a rule through the review pipeline. Illegal
 // moves fail loudly instead of silently writing a status the UI cannot explain.
-func (d *DB) TransitionDetectionRule(id int64, to, actor string) (*DetectionRule, error) {
-	current, err := d.GetDetectionRule(id)
+func (d *DB) TransitionDetectionRule(id int64, to, actor string, expectedVersion int) (*DetectionRule, error) {
+	tx, err := d.Begin()
 	if err != nil {
 		return nil, err
 	}
-	if current == nil {
+	defer tx.Rollback() //nolint:errcheck
+
+	current, err := scanDetectionRule(tx.QueryRow(`
+SELECT `+detectionRuleCols+` FROM sec_detection_rules
+WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, DefaultTenant, id))
+	if err == sql.ErrNoRows {
 		return nil, ErrSecurityRuleNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	if (to == RuleStatusApproved || to == RuleStatusActive) && current.CurrentVersion != expectedVersion {
+		return nil, fmt.Errorf("%w: expected version %d, current version %d",
+			ErrSecurityStaleVersion, expectedVersion, current.CurrentVersion)
 	}
 	allowed := false
 	for _, next := range allowedRuleTransition[current.Status] {
@@ -1165,10 +1186,10 @@ func (d *DB) TransitionDetectionRule(id int64, to, actor string) (*DetectionRule
 	}
 
 	var approvedBy any
-	if to == RuleStatusApproved || to == RuleStatusActive {
+	if to == RuleStatusApproved {
 		approvedBy = actor
 	}
-	updated, err := scanDetectionRule(d.QueryRow(`
+	updated, err := scanDetectionRule(tx.QueryRow(`
 UPDATE sec_detection_rules
 SET status=$3,
     approved_by=COALESCE($4, approved_by),
@@ -1179,6 +1200,9 @@ RETURNING `+detectionRuleCols, DefaultTenant, id, to, approvedBy))
 		return nil, ErrSecurityRuleNotFound
 	}
 	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
 	return &updated, nil
@@ -1243,23 +1267,34 @@ FROM sec_rule_versions WHERE tenant_id=$1 AND rule_id=$2 AND version=$3`,
 // RollbackDetectionRule appends a new version holding an old body. History is
 // never rewritten, so the rollback itself is auditable.
 func (d *DB) RollbackDetectionRule(ruleID int64, toVersion int, actor string) (*DetectionRule, error) {
-	old, err := d.GetRuleVersion(ruleID, toVersion)
-	if err != nil {
-		return nil, err
-	}
-	current, err := d.GetDetectionRule(ruleID)
-	if err != nil {
-		return nil, err
-	}
-	if current == nil {
-		return nil, ErrSecurityRuleNotFound
-	}
-
 	tx, err := d.Begin()
 	if err != nil {
 		return nil, err
 	}
 	defer tx.Rollback() //nolint:errcheck
+
+	current, err := scanDetectionRule(tx.QueryRow(`
+SELECT `+detectionRuleCols+` FROM sec_detection_rules
+WHERE tenant_id=$1 AND id=$2 FOR UPDATE`, DefaultTenant, ruleID))
+	if err == sql.ErrNoRows {
+		return nil, ErrSecurityRuleNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	var old RuleVersion
+	err = tx.QueryRow(`
+SELECT id, rule_id, version, content_hash, content, changelog, created_by, created_at
+FROM sec_rule_versions WHERE tenant_id=$1 AND rule_id=$2 AND version=$3`,
+		DefaultTenant, ruleID, toVersion).
+		Scan(&old.ID, &old.RuleID, &old.Version, &old.ContentHash, &old.Content, &old.Changelog,
+			&old.CreatedBy, &old.CreatedAt)
+	if err == sql.ErrNoRows {
+		return nil, ErrSecurityVersionNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
 
 	next := current.CurrentVersion + 1
 	changelog := fmt.Sprintf("rollback to version %d", toVersion)
@@ -1269,14 +1304,18 @@ VALUES ($1,$2,$3,$4,$5,$6,$7)`,
 		DefaultTenant, ruleID, next, old.ContentHash, old.Content, changelog, actor); err != nil {
 		return nil, err
 	}
-	if _, err := tx.Exec(`UPDATE sec_detection_rules SET current_version=$2 WHERE tenant_id=$1 AND id=$3`,
-		DefaultTenant, next, ruleID); err != nil {
+	updated, err := scanDetectionRule(tx.QueryRow(`
+UPDATE sec_detection_rules
+SET current_version=$2, status=$3, approved_by='', approved_at=NULL
+WHERE tenant_id=$1 AND id=$4
+RETURNING `+detectionRuleCols, DefaultTenant, next, RuleStatusValidated, ruleID))
+	if err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
-	return d.GetDetectionRule(ruleID)
+	return &updated, nil
 }
 
 // ---- threat indicators ----

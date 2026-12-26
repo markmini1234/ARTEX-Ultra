@@ -109,7 +109,30 @@ func requiredPermission(r *http.Request) rolePerm {
 }
 
 func authorize(r *http.Request, id authIdentity) bool {
+	// Rule transitions are body-dependent: content operators may quarantine or
+	// revoke rules, while only approvers may approve or activate them. Let either
+	// capability reach the handler, which enforces the exact requested state.
+	if isRuleTransitionRequest(r) {
+		have := rolePermission(id.Role)
+		return have&(permSecurityWrite|permSecurityApprove) != 0
+	}
 	need := requiredPermission(r)
+	return rolePermission(id.Role)&need == need
+}
+
+func isRuleTransitionRequest(r *http.Request) bool {
+	return r.Method == http.MethodPost &&
+		strings.HasPrefix(r.URL.Path, "/api/v1/security/rules/") &&
+		strings.HasSuffix(r.URL.Path, "/transition")
+}
+
+// canTransitionRule separates security-content state changes from the approval
+// boundary encoded in the same transition endpoint.
+func canTransitionRule(id authIdentity, status string) bool {
+	need := permSecurityWrite
+	if status == db.RuleStatusApproved || status == db.RuleStatusActive {
+		need = permSecurityApprove
+	}
 	return rolePermission(id.Role)&need == need
 }
 

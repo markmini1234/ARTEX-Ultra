@@ -16,7 +16,7 @@
 | GET | `/rules?status=` | 规则列表 |
 | GET | `/rules/{id}` | 规则详情 + 版本列表 |
 | GET | `/rules/{id}/versions/{version}` | 单版本正文 |
-| POST | `/rules/{id}/transition` | 状态迁移（非法迁移 409） |
+| POST | `/rules/{id}/transition` | 状态迁移；`approved` / `active` 必须携带已审阅的 `version`（非法或过期迁移 409） |
 | POST | `/rules/{id}/rollback` | 回滚到指定版本（追加新版本） |
 | GET | `/indicators?type=` | IOC 列表 |
 | POST | `/indicators/import` | 批量导入/刷新 IOC |
