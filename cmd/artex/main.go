@@ -61,6 +61,7 @@ func run() int {
 	var (
 		addr    = flag.String("addr", "127.0.0.1:8787", "HTTP listen address (default accepts local connections only; use :8787 to serve other hosts)")
 		dataDir = flag.String("data", filepath.Join(config.BaseDir(), "data"), "data directory for SQLite stores (default: data/ next to the executable)")
+		keyDir  = flag.String("key-dir", "", "private control-key directory (default: .artex-keys beside the data directory)")
 		proxy   = flag.String("proxy", "127.0.0.1:8788", "traffic recording proxy address (empty to disable)")
 	)
 	flag.Parse()
@@ -102,7 +103,10 @@ func run() int {
 	ctx, shutdown := shutdownContext(sigCtx)
 	defer shutdown(agent.AbortShutdown)
 
-	mgr, err := server.NewManager(*dataDir, *proxy)
+	if *keyDir == "" {
+		*keyDir = filepath.Join(filepath.Dir(filepath.Clean(*dataDir)), ".artex-keys")
+	}
+	mgr, err := server.NewManagerWithKeyDir(*dataDir, *proxy, *keyDir)
 	if err != nil {
 		log.Fatalf("open stores: %v", err)
 	}
@@ -119,7 +123,7 @@ func run() int {
 		skillDir = abs
 	}
 	log.Printf("[config] skill directory: %s", skillDir)
-	srv := server.New(ctx, mgr, skillDir, *dataDir, config.BaseDir())
+	srv := server.New(ctx, mgr, skillDir, *dataDir, *keyDir, config.BaseDir())
 	srv.WarnIfExposed(*addr)
 	go srv.StartIntelScheduler(ctx)
 	httpSrv := &http.Server{
