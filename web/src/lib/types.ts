@@ -874,6 +874,21 @@ export interface Audit {
 }
 
 // ---- Traffic ----
+export interface WAFSignal {
+  id: string;
+  evidence: string;
+  weight: number;
+}
+
+export interface WAFAssessment {
+  vendor: string;
+  vendor_name: string;
+  confidence: number;
+  interception: "block" | "challenge" | "rate_limit";
+  signals: WAFSignal[];
+  policy_version: string;
+}
+
 export interface TrafficExchange {
   id: string;
   ts: string;
@@ -883,6 +898,7 @@ export interface TrafficExchange {
   status: number;
   content_type: string;
   resp_len: number;
+  waf?: WAFAssessment;
 }
 
 export interface TrafficResp {

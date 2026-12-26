@@ -2874,6 +2874,17 @@
       "loadingMsg": "Loading message…",
       "loadFailed": "(Unable to load message)"
     },
+    "waf": {
+      "detected": "Passive WAF identification",
+      "tooltip": "{vendor} · {interception} · {confidence}% confidence",
+      "confidence": "{confidence}% confidence",
+      "evidence": "Evidence",
+      "interception": {
+        "challenge": "Challenge",
+        "block": "Blocked",
+        "rateLimit": "Rate limited"
+      }
+    },
     "toast": {
       "purgedWithSpace": "Purged {deleted} traffic entries, freed {space} of storage",
       "purged": "Purged {deleted} traffic entries",

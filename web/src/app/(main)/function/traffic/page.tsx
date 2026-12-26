@@ -13,6 +13,7 @@ import {
   Loader2Icon,
   RadioTowerIcon,
   SearchIcon,
+  ShieldAlertIcon,
   Trash2Icon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -45,7 +46,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { getDateLocale } from "@/i18n/datetime";
 import { api } from "@/lib/api";
 import { useStoredSortPreference } from "@/lib/sort-preference";
-import type { TrafficDetail, TrafficExchange, TrafficHost, TrafficResp } from "@/lib/types";
+import type { TrafficDetail, TrafficExchange, TrafficHost, TrafficResp, WAFAssessment } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 function fmtTime(ts: string) {
@@ -342,6 +343,11 @@ export default function TrafficPage() {
   const pageCount = Math.max(1, Math.ceil(total / size));
   const rangeStart = total === 0 ? 0 : page * size + 1;
   const rangeEnd = page * size + exchanges.length;
+  const wafInterceptionLabel = (interception: WAFAssessment["interception"]) => {
+    if (interception === "challenge") return t("waf.interception.challenge");
+    if (interception === "rate_limit") return t("waf.interception.rateLimit");
+    return t("waf.interception.block");
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4">
@@ -664,7 +670,7 @@ export default function TrafficPage() {
                     activeField={sort.field}
                     direction={sort.direction}
                     onSort={toggleSort}
-                    className="w-20"
+                    className="w-36"
                   />
                   <TableHead className="w-36">content-type</TableHead>
                   <SortableHead
@@ -709,9 +715,25 @@ export default function TrafficPage() {
                       <span className="block truncate font-mono text-xs">{e.url}</span>
                     </TableCell>
                     <TableCell>
-                      <span className={cn("font-mono text-xs font-semibold tabular-nums", statusTone(e.status))}>
-                        {e.status}
-                      </span>
+                      <div className="flex flex-col items-start gap-1">
+                        <span className={cn("font-mono text-xs font-semibold tabular-nums", statusTone(e.status))}>
+                          {e.status}
+                        </span>
+                        {e.waf && (
+                          <Badge
+                            variant="outline"
+                            className="max-w-32 gap-1 border-amber-500/30 text-[10px] text-amber-700 dark:text-amber-300"
+                            title={t("waf.tooltip", {
+                              vendor: e.waf.vendor_name,
+                              interception: wafInterceptionLabel(e.waf.interception),
+                              confidence: Math.round(e.waf.confidence * 100),
+                            })}
+                          >
+                            <ShieldAlertIcon className="size-3 shrink-0" />
+                            <span className="truncate">{e.waf.vendor_name}</span>
+                          </Badge>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">{e.content_type}</TableCell>
                     <TableCell className="text-right text-xs tabular-nums">{fmtBytes(e.resp_len)}</TableCell>
@@ -752,6 +774,25 @@ export default function TrafficPage() {
                 <SheetTitle className="break-all font-mono">{selected.host}</SheetTitle>
                 <SheetDescription className="break-all font-mono">{selected.url}</SheetDescription>
               </SheetHeader>
+              {selected.waf && (
+                <div className="border-b bg-amber-500/5 px-5 py-3 text-xs">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ShieldAlertIcon className="size-4 text-amber-600 dark:text-amber-400" />
+                    <span className="font-medium">{t("waf.detected")}</span>
+                    <Badge variant="outline">{selected.waf.vendor_name}</Badge>
+                    <Badge variant="secondary">{wafInterceptionLabel(selected.waf.interception)}</Badge>
+                    <span className="text-muted-foreground">
+                      {t("waf.confidence", { confidence: Math.round(selected.waf.confidence * 100) })}
+                    </span>
+                  </div>
+                  <p className="mt-3 font-medium text-muted-foreground">{t("waf.evidence")}</p>
+                  <ul className="mt-1 space-y-1 text-muted-foreground">
+                    {selected.waf.signals.map((signal) => (
+                      <li key={signal.id}>· {signal.evidence}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <Tabs defaultValue="request" className="min-h-0 flex-1 gap-0">
                 <TabsList className="mx-5 mt-4 grid w-auto grid-cols-2">
                   <TabsTrigger value="request">{t("detail.request")}</TabsTrigger>

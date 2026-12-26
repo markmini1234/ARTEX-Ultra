@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/security/policy"
 	"github.com/Autumn-27/artex/traffic"
 )
 
@@ -147,14 +148,15 @@ func completedRFC(unix int64) string {
 
 // ---- TrafficExchange (frontend "TrafficExchange") ---- ts as RFC3339.
 type TrafficExchangeDTO struct {
-	ID          string `json:"id"`
-	TS          string `json:"ts"`
-	Host        string `json:"host"`
-	Method      string `json:"method"`
-	URL         string `json:"url"`
-	Status      int    `json:"status"`
-	ContentType string `json:"content_type"`
-	RespLen     int    `json:"resp_len"`
+	ID          string                `json:"id"`
+	TS          string                `json:"ts"`
+	Host        string                `json:"host"`
+	Method      string                `json:"method"`
+	URL         string                `json:"url"`
+	Status      int                   `json:"status"`
+	ContentType string                `json:"content_type"`
+	RespLen     int                   `json:"resp_len"`
+	WAF         *policy.WAFAssessment `json:"waf,omitempty"`
 }
 
 func trafficDTOs(ex []traffic.ExchangeMeta) []TrafficExchangeDTO {
@@ -169,6 +171,7 @@ func trafficDTOs(ex []traffic.ExchangeMeta) []TrafficExchangeDTO {
 			Status:      e.Status,
 			ContentType: e.ContentType,
 			RespLen:     e.RespLen,
+			WAF:         e.WAF,
 		})
 	}
 	return out

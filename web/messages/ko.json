@@ -2874,6 +2874,17 @@
       "loadingMsg": "메시지를 불러오는 중…",
       "loadFailed": "(메시지를 불러올 수 없습니다)"
     },
+    "waf": {
+      "detected": "WAF 수동 식별",
+      "tooltip": "{vendor} · {interception} · 신뢰도 {confidence}%",
+      "confidence": "신뢰도 {confidence}%",
+      "evidence": "식별 근거",
+      "interception": {
+        "challenge": "챌린지",
+        "block": "차단",
+        "rateLimit": "요청 제한"
+      }
+    },
     "toast": {
       "purgedWithSpace": "트래픽 {deleted}건을 비웠습니다, 저장 공간 {space} 확보",
       "purged": "트래픽 {deleted}건을 비웠습니다",

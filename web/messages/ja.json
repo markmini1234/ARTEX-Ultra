@@ -2874,6 +2874,17 @@
       "loadingMsg": "メッセージを読み込み中…",
       "loadFailed": "(メッセージを読み込めません)"
     },
+    "waf": {
+      "detected": "WAF をパッシブ検出",
+      "tooltip": "{vendor} · {interception} · 信頼度 {confidence}%",
+      "confidence": "信頼度 {confidence}%",
+      "evidence": "検出根拠",
+      "interception": {
+        "challenge": "チャレンジ",
+        "block": "ブロック",
+        "rateLimit": "レート制限"
+      }
+    },
     "toast": {
       "purgedWithSpace": "トラフィック {deleted}件を消去しました。ストレージ {space} を確保しました",
       "purged": "トラフィック {deleted}件を消去しました",

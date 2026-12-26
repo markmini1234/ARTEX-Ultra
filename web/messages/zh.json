@@ -2874,6 +2874,17 @@
       "loadingMsg": "加载报文…",
       "loadFailed": "（无法加载报文）"
     },
+    "waf": {
+      "detected": "被动识别到 WAF",
+      "tooltip": "{vendor} · {interception} · 置信度 {confidence}%",
+      "confidence": "置信度 {confidence}%",
+      "evidence": "识别证据",
+      "interception": {
+        "challenge": "挑战验证",
+        "block": "请求拦截",
+        "rateLimit": "请求限速"
+      }
+    },
     "toast": {
       "purgedWithSpace": "已清空 {deleted} 条流量，释放 {space} 存储",
       "purged": "已清空 {deleted} 条流量",

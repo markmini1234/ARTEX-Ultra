@@ -46,6 +46,7 @@ ARTEX Ultra 保留上游的自主多智能体渗透引擎，在它外面加了�
 - **运行时护栏**：每次工具调用先过策略门禁；凭据环境隔离、只读首触、fail-closed、出站白名单、主机逃逸信号。
 - **目标产物执行审批**：危险反序列化、仓库恢复、语言运行时、原生模块与私有包安装命令升级为人工审批。它是保守的命令级缓解，不能证明文件来源或替代沙箱；详见[实现边界](docs/security-evolution/09-artifact-execution-guard.md)。
 - **蜜罐目标识别**：资产登记时评估明确蜜罐技术指纹、诱饵性源码/备份/凭据路径与隐藏状态字段。已知指纹或多信号组合在后续访问时请求人工审批；单弱信号仅记录告警。结论包含置信度、证据与策略版本，写入资产元数据并按域名/IP/URL 关联后续调用；详见[识别边界](docs/security-evolution/10-honeypot-target-assessment.md)。
+- **被动 WAF 识别**：流量代理对已抓取的拦截响应识别 Cloudflare、AWS WAF、Akamai、Imperva、ModSecurity/CRS、SafeLine（雷池）和阿里云 WAF，随流量保存厂商、置信度、拦截类型与固定证据，并在流量页展示。普通 CDN 响应、厂商文档和通用业务 `403` 不归类；能力仅被动观察，不主动变异、重试或绕过，详见[识别边界](docs/security-evolution/11-passive-waf-classification.md)。
 - **本地模型网关**：LLM 配置提供本地路由目录（Magpie、CC Switch、Claude Code Router、LiteLLM、New API/One API、Ollama、LM Studio、vLLM、LocalAI、llama.cpp、Jan、KoboldCpp 等）。一键填入协议和 Base URL；探测只访问目录中的已知 `127.0.0.1` 端口，短超时，并把 `401/403` 视为“服务在运行”。Magpie 路由组在 model 填 `group/<id>`，路由策略仍由 Magpie 管理。不会扫描任意端口，也不会导入第三方网关凭据。
 - **可选任务命名空间沙箱**：设置 `ARTEX_TOOL_SANDBOX=sandbox` 后，Linux `bubblewrap` 为 Bash 和自定义脚本提供最小根文件系统、只读运行目录、单一可写任务目录、最小环境和无网络命名空间；文件工具拒绝路径与符号链接逃逸，不支持的平台失败即拒绝。默认保持现有联网命令行扫描兼容；受控联网 namespace 尚未完成，详见[隔离边界](docs/security-evolution/07-sandbox-and-egress.md)。
 - **情报与规则**：Sigma / YARA / Suricata / STIX 2.1 先进入隔离区，审批后才生效；规则版本不可变，回滚只追加新版本。
@@ -56,7 +57,7 @@ ARTEX Ultra 保留上游的自主多智能体渗透引擎，在它外面加了�
 
 蜜罐识别已使用真实临时 PostgreSQL 16 和本机构建的 `embedui` 二进制完成运行验证：后端健康检查、管理员登录、鉴权资产登记、未授权请求返回 401、蜜罐资产返回 `high/pause` 且携带 `honeypot_product` 证据、普通 Nginx 资产不误报、内嵌「威胁情报」页面返回 200 均已通过。`/api/v1/security/lab/run-all` 的 19 个内置安全场景全部通过；`go vet ./...`、前端静态构建（33 个页面）及内部文档链接检查通过。
 
-当前不宣称 Go 全量测试全绿：`server` 聚合测试存在后台任务与 `TempDir` 清理竞争，6 个相关用例在本次代码和基线中单独运行均通过；蜜罐专项测试和实际 HTTP 冒烟均通过。该问题作为既有生命周期测试债务明确保留，不静默忽略。Docker 镜像完整构建及真实 ArtexPot 部署的端到端检测尚未验收；规则测试不会执行 ArtexPot。详见[蜜罐识别与验证边界](docs/security-evolution/10-honeypot-target-assessment.md#validation-boundary)。
+被动 WAF 识别还通过厂商指纹与误报策略测试、流量索引持久化/删除往返、API DTO 序列化、33 页面前端静态构建、`go vet ./...` 以及内部文档链接检查完成验证。本次 `go test ./... -count=1` 全量通过（含 `server` 与 `traffic`）；此前记录的 `server`/`TempDir` 清理竞争本次未复现。它仍是曾间歇出现的生命周期问题，本次功能不宣称已修复。Docker 镜像完整构建、真实 ArtexPot 部署及真实商业 WAF 端到端测试尚未验收；规则测试使用合成响应。详见[被动 WAF 识别与验证边界](docs/security-evolution/11-passive-waf-classification.md#validation)。
 
 完整功能与英文说明见 [README.md](README.md)；安全演进设计见 [`docs/security-evolution/`](docs/security-evolution/)。
 
