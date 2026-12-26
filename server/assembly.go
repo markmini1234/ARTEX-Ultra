@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/Autumn-27/artex/agent"
+	"github.com/Autumn-27/artex/customexec"
 	"github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/security/sandbox"
 	"github.com/Autumn-27/artex/traffic"
@@ -240,8 +241,17 @@ func wireTools(pg *db.DB, domainReg map[string]actool.CoreTool) {
 	agent.ToolResolve = func(ctx context.Context, agentKey string, tools []actool.CoreTool) []actool.CoreTool {
 		rows, err := pg.ListTools()
 		if err != nil {
-			log.Printf("[tools] failed to read tool table, allowing by code defaults: %v", err)
-			return tools
+			// The tools table is an authorization boundary. On lookup failure, do
+			// not keep stale DB-managed/custom closures callable in this session.
+			// Unmanaged SDK/MCP/skill tools have no row and may remain available.
+			log.Printf("[tools] failed to read tool table, withholding DB-managed tools: %v", err)
+			out := tools[:0:0]
+			for _, tool := range tools {
+				if row, rowErr := pg.GetTool(tool.Name()); rowErr == nil && row == nil {
+					out = append(out, tool)
+				}
+			}
+			return out
 		}
 		byKey := make(map[string]*db.Tool, len(rows))
 		for _, t := range rows {
@@ -252,6 +262,9 @@ func wireTools(pg *db.DB, domainReg map[string]actool.CoreTool) {
 			var schema map[string]any
 			if len(row.Schema) > 0 {
 				_ = json.Unmarshal(row.Schema, &schema)
+			}
+			if !row.System && (row.Kind == "command" || row.Kind == "script") {
+				schema = customexec.WithGuardBindingProperty(schema)
 			}
 			return meterTool(agent.DecorateTool(t, row.Description, schema), pg, row.Key, agentKey, runInfo)
 		}

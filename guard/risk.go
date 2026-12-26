@@ -56,6 +56,7 @@ type toolRisk struct {
 
 var toolRiskByType = map[string]toolRisk{
 	"Bash":       {shell: true},
+	"Monitor":    {shell: true},
 	"shell_open": {shell: true},
 	"shell_send": {shell: true},
 	"Write":      {write: true},
@@ -82,9 +83,9 @@ func (r *RiskEvaluator) Assess(ctx context.Context, tool string, input []byte) *
 		Command: cmd,
 		Targets: targets,
 	}
-	if r.taint != nil {
-		if taskID, _ := taskContext(ctx); taskID != "" {
-			in.UntrustedOutput, _ = r.taint.Active(taskID)
+	if r.taint != nil && !untrustedExecutionApproved(ctx) {
+		if scope := provenanceScope(ctx); scope != "" {
+			in.UntrustedOutput, _ = r.taint.Active(scope)
 		}
 	}
 	in.CredentialEnvNames = policy.SecretEnvNamesIn(os.Environ())
