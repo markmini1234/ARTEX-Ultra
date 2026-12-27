@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
@@ -235,6 +236,10 @@ type Manager struct {
 	releaseKeyPath     string
 	releaseNextKeyPath string
 	releaseKeyMu       sync.RWMutex
+
+	// proxyWG waits for the goroutine that runs traffic.Start, so the proxy's
+	// accept loop cannot outlive the pool close (audit §2).
+	proxyWG sync.WaitGroup
 
 	companyMu sync.Mutex // serializes task/company-scope commits with live handle registration
 	// taskStateMu preserves commit order between PostgreSQL lifecycle writes and
@@ -478,12 +483,13 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 			})
 			pol := pg.GetRuntimePolicy()
 			tr.SetEgressPolicy(pol.EgressMode, pol.EgressAllow)
-			go func() {
+			// 追踪该 goroutine:Manager.Close 会等它退出,避免与 pg.Close 竞争。
+			m.proxyWG.Go(func() {
 				log.Printf("[traffic] recording proxy on %s (set HTTP_PROXY=%s + trust _ca CA)", proxyAddr, tr.ProxyAddr())
-				if err := tr.Start(); err != nil {
+				if err := tr.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) && !errors.Is(err, context.Canceled) {
 					log.Printf("[traffic] proxy stopped: %v", err)
 				}
-			}()
+			})
 		}
 	}
 	// Asset auto-completion engine (§5): HTTP probes routed through the recording
@@ -904,6 +910,10 @@ func (m *Manager) Close() error {
 	if m.traffic != nil {
 		m.traffic.Close()
 	}
+	// 先等代理 goroutine 退出、再排空 llmpool 持久化写入,最后关库,
+	// 避免 fire-and-forget goroutine 与 pg.Close 竞争。
+	m.proxyWG.Wait()
+	drainLLMHealthPersist()
 	return m.pg.Close()
 }
 
