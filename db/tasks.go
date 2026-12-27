@@ -647,6 +647,9 @@ DELETE FROM assets a USING deletable d WHERE a.id=d.id`, id, expID)
 	if _, err := tx.Exec(`DELETE FROM tasks WHERE id=$1`, id); err != nil {
 		return result, err
 	}
+	if _, err := tx.Exec(`DELETE FROM security_untrusted_scopes WHERE scope=$1`, "task:"+strconv.FormatInt(id, 10)); err != nil {
+		return result, err
+	}
 	if _, err := tx.Exec(`DELETE FROM explorations WHERE id=$1`, expID); err != nil {
 		return result, err
 	}

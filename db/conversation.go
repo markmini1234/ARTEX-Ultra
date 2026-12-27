@@ -2,6 +2,7 @@ package db
 
 import (
 	"database/sql"
+	"strconv"
 	"time"
 )
 
@@ -205,8 +206,18 @@ func (d *DB) TouchConversation(id int64) error {
 
 // DeleteConversation removes a thread; its activities cascade via FK.
 func (d *DB) DeleteConversation(id int64) error {
-	_, err := d.Exec(`DELETE FROM conversations WHERE id=$1`, id)
-	return err
+	tx, err := d.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.Exec(`DELETE FROM conversations WHERE id=$1`, id); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM security_untrusted_scopes WHERE scope=$1`, "conversation:"+strconv.FormatInt(id, 10)); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // DeleteConversations removes existing threads in one statement and returns the
@@ -215,11 +226,15 @@ func (d *DB) DeleteConversations(ids []int64) ([]int64, error) {
 	if len(ids) == 0 {
 		return []int64{}, nil
 	}
-	rows, err := d.Query(`DELETE FROM conversations WHERE id=ANY($1::bigint[]) RETURNING id`, ids)
+	tx, err := d.Begin()
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer tx.Rollback()
+	rows, err := tx.Query(`DELETE FROM conversations WHERE id=ANY($1::bigint[]) RETURNING id`, ids)
+	if err != nil {
+		return nil, err
+	}
 	deleted := make([]int64, 0, len(ids))
 	for rows.Next() {
 		var id int64
@@ -228,7 +243,22 @@ func (d *DB) DeleteConversations(ids []int64) ([]int64, error) {
 		}
 		deleted = append(deleted, id)
 	}
-	return deleted, rows.Err()
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	for _, id := range deleted {
+		if _, err := tx.Exec(`DELETE FROM security_untrusted_scopes WHERE scope=$1`, "conversation:"+strconv.FormatInt(id, 10)); err != nil {
+			return nil, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return deleted, nil
 }
 
 // AppendConvActivity records one step of a conversation (human message or an agent

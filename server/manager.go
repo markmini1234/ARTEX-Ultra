@@ -420,7 +420,7 @@ func NewManager(dir, proxyAddr string) (*Manager, error) {
 		return nil, fmt.Errorf("load next release signing key: %w", err)
 	}
 	m := &Manager{dir: dir, pg: pg, assets: pg.Assets(), tasks: map[string]*Task{}, interceptor: intercept.New(pg),
-		audit: audit.NewRecorder(pg, 2048), taint: policy.NewTaint(15*time.Minute, 256),
+		audit: audit.NewRecorder(pg, 2048), taint: policy.NewTaint(15*time.Minute, 256).WithStore(pg),
 		releaseKey: releaseKey, releaseNextKey: releaseNextKey,
 		releaseKeyPath: releaseKeyPath, releaseNextKeyPath: releaseNextKeyPath}
 	if proxyAddr != "" {
@@ -917,6 +917,7 @@ func isTerminalStatus(status string) bool { return pgdb.IsTerminal(status) }
 func (m *Manager) guardForTask() *guard.Guard {
 	g := guard.NewWithInterceptor(m.interceptor)
 	if m.pg != nil {
+		g.WithToolCatalog(guardToolCatalog{pg: m.pg})
 		g.WithRisk(guard.NewRiskEvaluator(m.pg).WithTaint(m.taint))
 	}
 	g.WithAudit(m.audit).WithTaint(m.taint)

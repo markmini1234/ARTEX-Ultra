@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 
+	"github.com/Autumn-27/artex/customexec"
 	actool "github.com/Autumn-27/norma/tool"
 )
 
@@ -134,71 +135,7 @@ func (o *overriddenTool) Description() string         { return o.desc }
 func (o *overriddenTool) InputSchema() map[string]any { return o.schema }
 
 func (o *overriddenTool) Call(ctx context.Context, in json.RawMessage, tc *actool.ToolContext) (actool.Result, error) {
-	return o.CoreTool.Call(ctx, injectDefaults(in, o.schema), tc)
-}
-
-// injectDefaults fills scalar parameter defaults declared in the (possibly edited)
-// schema into the input JSON whenever the model omitted the field or left it empty/
-// null. Structure (names/types/required) is untouched — only缺省值 are merged in.
-func injectDefaults(in json.RawMessage, schema map[string]any) json.RawMessage {
-	defs := scalarDefaults(schema)
-	if len(defs) == 0 {
-		return in
-	}
-	m := map[string]json.RawMessage{}
-	if len(in) > 0 {
-		if err := json.Unmarshal(in, &m); err != nil {
-			return in // non-object input: don't touch it
-		}
-	}
-	changed := false
-	for k, dv := range defs {
-		if cur, ok := m[k]; !ok || isEmptyJSON(cur) {
-			m[k] = dv
-			changed = true
-		}
-	}
-	if !changed {
-		return in
-	}
-	b, err := json.Marshal(m)
-	if err != nil {
-		return in
-	}
-	return b
-}
-
-// scalarDefaults extracts properties[k]["default"] for scalar params (string/
-// integer/number/boolean). Array/object defaults are skipped: merging them is
-// ambiguous and not worth the surprise.
-func scalarDefaults(schema map[string]any) map[string]json.RawMessage {
-	props, _ := schema["properties"].(map[string]any)
-	if len(props) == 0 {
-		return nil
-	}
-	out := map[string]json.RawMessage{}
-	for name, raw := range props {
-		p, ok := raw.(map[string]any)
-		if !ok {
-			continue
-		}
-		dv, ok := p["default"]
-		if !ok || dv == nil {
-			continue
-		}
-		switch p["type"] {
-		case "string", "integer", "number", "boolean":
-			if b, err := json.Marshal(dv); err == nil {
-				out[name] = b
-			}
-		}
-	}
-	return out
-}
-
-func isEmptyJSON(raw json.RawMessage) bool {
-	s := string(raw)
-	return s == "null" || s == `""`
+	return o.CoreTool.Call(ctx, customexec.ApplyScalarDefaults(in, o.schema), tc)
 }
 
 // aliasTool is a CoreTool decorator that overrides only Name(): it lets a

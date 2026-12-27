@@ -41,6 +41,7 @@ type Guard struct {
 	reg         *hook.Registry
 	interceptor *intercept.Interceptor // optional; nil disables user-configured rules
 	risk        RiskAssessor           // optional; nil disables §2.4 risk assessment
+	toolCatalog toolCatalog            // optional; classifies custom/deferred execution
 	events      *audit.Recorder        // optional; nil disables C03 behaviour events
 	taint       *policy.Taint          // optional; shared untrusted-content tracker
 	// egressEnforce / egressAllowsAll mirror the outbound policy so a tool that
@@ -80,6 +81,13 @@ type RiskAssessor interface {
 // WithRisk wires the §2.4 risk evaluator into the guard chain.
 func (g *Guard) WithRisk(r RiskAssessor) *Guard {
 	g.risk = r
+	return g
+}
+
+// WithToolCatalog lets the guard classify custom command/script tools by their
+// stored capability rather than their arbitrary model-visible name.
+func (g *Guard) WithToolCatalog(c toolCatalog) *Guard {
+	g.toolCatalog = c
 	return g
 }
 
@@ -141,13 +149,39 @@ func (g *Guard) preToolUse(ctx context.Context, ev hook.Event) hook.Result {
 		return g.block(ev.ToolName,
 			systemBlockMessage("紧急停止已启用：所有工具调用被冻结，需管理员解除后才能继续。"), "")
 	}
+	originalName := ev.ToolName
+	originalInput := append([]byte(nil), ev.Input...)
+	// Correlate once against the model-emitted outer call before policy rewrites
+	// names or inputs. Approval rows store the effective plan separately, while
+	// completion remains bound to the original tool-use ID.
+	ctx = intercept.WithCall(ctx, originalName, originalInput)
+	call, resolveErr := g.resolveToolCall(ctx, ev.ToolName, ev.Input)
+	if resolveErr != nil {
+		g.emitEvent(ctx, audit.TypeToolBlocked, audit.SeverityHigh, ev.ToolName, map[string]any{
+			"reason": "tool capability resolution failed: " + resolveErr.Error(),
+		})
+		return g.block(ev.ToolName,
+			systemBlockMessage("无法确认工具的实际执行能力，已按故障关闭策略拒绝调用"), "")
+	}
+	ev.ToolName, ev.Input = call.PolicyName, call.PolicyInput
+	var updatedInput []byte
+	if call.ExecutesProcess && call.CatalogKnown && len(call.ResolvedInput) > 0 {
+		updatedInput = call.ResolvedInput
+	}
+	if call.UntrustedFetch && g.taint != nil {
+		scope := provenanceScope(ctx)
+		if scope == "" {
+			return g.block(originalName,
+				systemBlockMessage("WebFetch 缺少稳定的任务或会话来源范围，无法安全跟踪其不受信任内容"), "")
+		}
+	}
 	// Extract the shell-command surface for the audit log: Bash + the interactive-shell
 	// tools (shell_open's command, shell_send's text). Destructive/exfil gating is no
 	// longer hard-coded here — it now lives in the DB intercept rules, evaluated by
 	// applyIntercept below. Other tools record an empty command.
 	var cmd string
 	switch ev.ToolName {
-	case "Bash", "shell_open":
+	case "Bash", "Monitor", "shell_open":
 		var in struct {
 			Command string `json:"command"`
 		}
@@ -164,6 +198,47 @@ func (g *Guard) preToolUse(ctx context.Context, ev hook.Event) hook.Result {
 	g.emitEvent(ctx, audit.TypeToolRequested, audit.SeverityInfo, ev.ToolName, map[string]any{
 		"command": truncate(cmd, 200),
 	})
+	// A target response is attacker-controlled even when it does not resemble a
+	// classic prompt injection. Once WebFetch has returned content for this task,
+	// each shell/process call needs explicit human approval. Keep the taint active
+	// after approval so one approved command cannot silently authorize later calls.
+	if g.taint != nil && call.ExecutesProcess {
+		scope := provenanceScope(ctx)
+		if scope == "" {
+			return g.block(ev.ToolName,
+				systemBlockMessage("进程执行缺少稳定的任务或会话来源范围，无法安全评估不受信任内容"), cmd)
+		}
+		if active, reason := g.taint.Active(scope); active {
+			if g.interceptor == nil {
+				g.emitEvent(ctx, audit.TypeToolBlocked, audit.SeverityHigh, ev.ToolName, map[string]any{
+					"reason":     "execution after untrusted WebFetch output requires human approval: " + reason,
+					"outer_tool": originalName,
+				})
+				return g.block(ev.ToolName,
+					systemBlockMessage("处理不受信任的 WebFetch 内容后，Shell 执行需要人工审批"), cmd)
+			}
+			dec := intercept.Decision{
+				Action:  "ask",
+				Message: "处理不受信任的 WebFetch 内容后，执行工具 " + call.Name + " 需要人工审批：" + reason + "\n实际执行内容：" + truncate(cmd, 1000),
+			}
+			if !g.interceptor.HandleAsk(ctx, intercept.ConvIDFromContext(ctx), dec, originalName, call.PolicyInput) {
+				g.emitEvent(ctx, audit.TypeToolBlocked, audit.SeverityHigh, ev.ToolName, map[string]any{
+					"reason":     "execution after untrusted WebFetch output was not approved: " + reason,
+					"outer_tool": originalName,
+				})
+				return g.block(ev.ToolName,
+					systemBlockMessage("人工审批未通过（用户拒绝或审批超时）"), cmd)
+			}
+			// The shared taint remains active for later calls. Mark only this
+			// invocation as approved so the risk evaluator does not re-block it
+			// solely for the same taint; command-specific risk signals still run.
+			ctx = withUntrustedExecutionApproval(ctx)
+		}
+	}
+	// Sticky WebFetch provenance is enforced by the capability-aware process gate
+	// above. Suppress only that duplicate risk signal for every later call; the
+	// evaluator still considers command content, targets, IOCs and runtime policy.
+	ctx = withUntrustedExecutionApproval(ctx)
 	// web_search uses its own egress path, not the recording proxy, so the
 	// allowlist cannot see it. Refuse it while enforcing rather than leave a
 	// silent hole in "no unlisted host".
@@ -190,6 +265,11 @@ func (g *Guard) preToolUse(ctx context.Context, ev hook.Event) hook.Result {
 			g.emitEvent(ctx, audit.TypeToolBlocked, audit.SeverityHigh, ev.ToolName, map[string]any{
 				"reason": truncate(res.Message, 300),
 			})
+		} else {
+			if blocked, ok := g.reserveUntrustedFetch(ctx, call, originalName); ok {
+				return blocked
+			}
+			res.UpdatedInput = updatedInput
 		}
 		return res
 	}
@@ -199,9 +279,37 @@ func (g *Guard) preToolUse(ctx context.Context, ev hook.Event) hook.Result {
 			"reason": truncate(res.Message, 300),
 		})
 	} else {
+		if blocked, ok := g.reserveUntrustedFetch(ctx, call, originalName); ok {
+			return blocked
+		}
+		res.UpdatedInput = updatedInput
 		g.emitEvent(ctx, audit.TypeToolAllowed, audit.SeverityInfo, ev.ToolName, nil)
 	}
 	return res
+}
+
+// reserveUntrustedFetch durably marks an allowed fetch immediately before the
+// hook returns control to the tool handler. Policy/intercept denials return first,
+// so a fetch that never executes cannot leave sticky provenance behind.
+func (g *Guard) reserveUntrustedFetch(ctx context.Context, call effectiveToolCall, originalName string) (hook.Result, bool) {
+	if !call.UntrustedFetch || g.taint == nil {
+		return hook.Result{}, false
+	}
+	scope := provenanceScope(ctx)
+	if scope == "" {
+		return g.block(originalName,
+			systemBlockMessage("WebFetch 缺少稳定的任务或会话来源范围，无法安全跟踪其不受信任内容"), ""), true
+	}
+	// Reserve before the handler can return target content to model context. If
+	// persistence is unavailable, fail closed instead of creating a restart gap.
+	if err := g.taint.MarkPersistent(scope, "WebFetch target content is untrusted"); err != nil {
+		g.emitEvent(ctx, audit.TypeToolBlocked, audit.SeverityHigh, originalName, map[string]any{
+			"reason": "failed to persist WebFetch provenance: " + err.Error(),
+		})
+		return g.block(originalName,
+			systemBlockMessage("无法持久化 WebFetch 的不受信任来源状态，已按故障关闭策略拒绝调用"), ""), true
+	}
+	return hook.Result{}, false
 }
 
 // emitEvent records one guard-side behaviour event. It is a no-op when no
@@ -271,7 +379,6 @@ func (g *Guard) assessRisk(ctx context.Context, ev hook.Event) (hook.Result, boo
 			Action:  "ask",
 			Message: "风险评估判定为 high：" + a.Reason,
 		}
-		ctx = intercept.WithCall(ctx, ev.ToolName, ev.Input)
 		if !g.interceptor.HandleAsk(ctx, intercept.ConvIDFromContext(ctx), dec, ev.ToolName, ev.Input) {
 			return g.block(ev.ToolName, systemBlockMessage("人工审批未通过（用户拒绝或审批超时）"), ""), true
 		}
@@ -281,7 +388,8 @@ func (g *Guard) assessRisk(ctx context.Context, ev hook.Event) (hook.Result, boo
 		// third-party MCP write, a plugin call) is treated as a side effect, because
 		// guessing "probably harmless" is exactly the mistake this gate exists to
 		// prevent.
-		if !isReadOnlyTool(ev.ToolName) {
+		call, err := g.resolveToolCall(ctx, ev.ToolName, ev.Input)
+		if err != nil || call.ExecutesProcess || (call.CatalogKnown && call.Kind != "builtin") || !isReadOnlyTool(call.PolicyName) {
 			return g.block(ev.ToolName, systemBlockMessage("风险评估判定为 medium，仅允许只读操作："+a.Reason), ""), true
 		}
 	}
@@ -311,10 +419,21 @@ func isReadOnlyTool(tool string) bool {
 
 func isSideEffectTool(tool string) bool {
 	switch tool {
-	case "Write", "Edit", "MultiEdit", "Bash", "shell_open", "shell_send":
+	case "Write", "Edit", "MultiEdit", "Bash", "Monitor", "shell_open", "shell_send":
 		return true
 	}
 	return false
+}
+
+type untrustedExecutionApprovalKey struct{}
+
+func withUntrustedExecutionApproval(ctx context.Context) context.Context {
+	return context.WithValue(ctx, untrustedExecutionApprovalKey{}, true)
+}
+
+func untrustedExecutionApproved(ctx context.Context) bool {
+	approved, _ := ctx.Value(untrustedExecutionApprovalKey{}).(bool)
+	return approved
 }
 
 // applyIntercept evaluates user-configured intercept rules against the tool call.
@@ -326,7 +445,6 @@ func (g *Guard) applyIntercept(ctx context.Context, ev hook.Event) hook.Result {
 	if !g.interceptor.IsToolEnabled(ev.ToolName) {
 		return hook.Result{}
 	}
-	ctx = intercept.WithCall(ctx, ev.ToolName, ev.Input)
 	dec, matched := g.interceptor.Match(ev.ToolName, ev.Input)
 	if !matched {
 		// No rule matched. Ask the LLM fallback judge (if enabled); when it is off
@@ -394,18 +512,38 @@ var reBlocked = regexp.MustCompile(`(?i)\b(403|forbidden|waf|blocked|rate.?limit
 // results into blocked / error / ok so the planner can change strategy instead
 // of giving up at a WAF.
 func (g *Guard) postToolUse(ctx context.Context, ev hook.Event) hook.Result {
+	call, resolveErr := g.resolveToolCall(ctx, ev.ToolName, ev.Input)
+	if resolveErr == nil {
+		ev.ToolName, ev.Input = call.PolicyName, call.PolicyInput
+	}
 	g.emitEvent(ctx, audit.TypeToolCompleted, audit.SeverityInfo, ev.ToolName, map[string]any{
 		"error":      ev.IsError,
 		"result_len": len(ev.Result),
 		"result_sha": digestBytes(ev.Result),
 	})
-	// Tool results are untrusted data. If they try to instruct the agent, flag the
-	// task so its next call is escalated instead of being judged on its own.
+	// WebFetch always returns attacker-controlled target content. Its durable taint
+	// was reserved before execution; this post hook refreshes the in-process reason.
+	// Other tool results retain the narrower prompt-injection scan.
 	if len(ev.Result) > 0 {
-		if scan := policy.ScanContent(string(ev.Result)); len(scan.Signals) > 0 {
-			taskID, _ := taskContext(ctx)
+		untrustedFetch := resolveErr == nil && call.UntrustedFetch
+		if resolveErr != nil && isStaticWebFetchName(ev.ToolName) {
+			// The call already passed pre-resolution. A later catalog outage must not
+			// discard provenance for a built-in WebFetch alias.
+			untrustedFetch = true
+		}
+		if untrustedFetch {
+			scope := provenanceScope(ctx)
 			if g.taint != nil {
-				g.taint.Mark(taskID, scan.Reason)
+				g.taint.RememberPersistent(scope, "WebFetch returned attacker-controlled target content")
+			}
+			g.emitEvent(ctx, audit.TypeToolUntrusted, audit.SeverityHigh, ev.ToolName, map[string]any{
+				"reason":  "untrusted content: WebFetch target response",
+				"signals": []string{"webfetch_target_content"},
+			})
+		} else if scan := policy.ScanContent(string(ev.Result)); len(scan.Signals) > 0 {
+			scope := provenanceScope(ctx)
+			if g.taint != nil {
+				g.taint.Mark(scope, scan.Reason)
 			}
 			sev := audit.SeverityMedium
 			if scan.Level >= policy.LevelHigh {

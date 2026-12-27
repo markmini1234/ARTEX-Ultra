@@ -39,6 +39,18 @@ func TestTraceExactCorrelationAndSnapshot(t *testing.T) {
 // keeping 24×8KiB of context plus a 32KiB prompt each would put hundreds of MB
 // into intercept_pending (and from there into the task archive). Decision
 // metadata and correlation must survive so the execution result still binds.
+func TestTraceCompletesEveryBoundApprovalRow(t *testing.T) {
+	_, trace := WithTrace(context.Background(), "test", nil)
+	trace.Start("call-a", "Bash", []byte(`{"command":"true"}`))
+	var first, second string
+	trace.bind("call-a", func(status, _ string, _ bool) { first = status })
+	trace.bind("call-a", func(status, _ string, _ bool) { second = status })
+	trace.Complete("call-a", "ok", false)
+	if first != "succeeded" || second != "succeeded" {
+		t.Fatalf("completion statuses first=%q second=%q", first, second)
+	}
+}
+
 func TestAuditAllowDropsSnapshot(t *testing.T) {
 	ctx, trace := WithTrace(context.Background(), "a long user prompt", []db.InterceptContextEntry{{Kind: "user", Text: "prior message"}})
 	input := []byte(`{"path":"a"}`)
