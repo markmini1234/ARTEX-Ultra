@@ -505,7 +505,8 @@ func (s *Server) secTransitionRule(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Status string `json:"status"`
+		Status  string `json:"status"`
+		Version int    `json:"version"`
 	}
 	if err := decode(r, &req); err != nil {
 		writeErr(w, 400, "bad json: "+err.Error())
@@ -513,18 +514,27 @@ func (s *Server) secTransitionRule(w http.ResponseWriter, r *http.Request) {
 	}
 	status := strings.TrimSpace(req.Status)
 	switch status {
-	case db.RuleStatusValidated, db.RuleStatusApproved, db.RuleStatusActive,
+	case db.RuleStatusDraft, db.RuleStatusValidated, db.RuleStatusApproved, db.RuleStatusActive,
 		db.RuleStatusDisabled, db.RuleStatusRevoked, db.RuleStatusQuarantined:
 	default:
 		writeErr(w, 400, errSecInvalidStatus+": "+status)
 		return
 	}
-	rule, err := pg.TransitionDetectionRule(id, status, securityActor(r))
+	idn := identityFrom(r)
+	if !canTransitionRule(idn, status) {
+		writeErr(w, http.StatusForbidden, "permission denied for role "+idn.Role)
+		return
+	}
+	if (status == db.RuleStatusApproved || status == db.RuleStatusActive) && req.Version <= 0 {
+		writeErr(w, 400, "version must be positive for approval transitions")
+		return
+	}
+	rule, err := pg.TransitionDetectionRule(id, status, securityActor(r), req.Version)
 	switch {
 	case errors.Is(err, db.ErrSecurityRuleNotFound):
 		writeErr(w, 404, errSecRuleMissing)
 		return
-	case errors.Is(err, db.ErrSecurityInvalidState):
+	case errors.Is(err, db.ErrSecurityInvalidState), errors.Is(err, db.ErrSecurityStaleVersion):
 		writeErr(w, 409, err.Error())
 		return
 	case err != nil:

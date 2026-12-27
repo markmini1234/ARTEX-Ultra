@@ -218,7 +218,8 @@ detection:
 	}
 	var promote struct {
 		Rule struct {
-			ID int64 `json:"id"`
+			ID             int64 `json:"id"`
+			CurrentVersion int   `json:"current_version"`
 		} `json:"rule"`
 	}
 	if err := json.Unmarshal(w.Body.Bytes(), &promote); err != nil {
@@ -237,7 +238,7 @@ detection:
 	// review pipeline from there.
 	for _, status := range []string{"approved", "active"} {
 		if w := request(http.MethodPost, fmt.Sprintf("/api/v1/security/rules/%d/transition", ruleID),
-			fmt.Sprintf(`{"status":%q}`, status)); w.Code != http.StatusOK {
+			fmt.Sprintf(`{"status":%q,"version":%d}`, status, promote.Rule.CurrentVersion)); w.Code != http.StatusOK {
 			t.Fatalf("transition %s status=%d body=%s", status, w.Code, w.Body)
 		}
 	}

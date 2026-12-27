@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { useCurrentUser } from "@/hooks/use-current-user";
 import { api } from "@/lib/api";
 import type {
   AuditHealth,
@@ -113,8 +114,16 @@ const NEXT_STATUS: Partial<Record<RuleStatus, RuleStatus[]>> = {
   draft: ["validated", "quarantined", "revoked"],
 };
 
+function canRequestTransition(role: string, status: RuleStatus) {
+  if (status === "approved" || status === "active") {
+    return role === "admin" || role === "security_admin" || role === "approver";
+  }
+  return role === "admin" || role === "security_admin" || role === "security_operator";
+}
+
 export default function ThreatIntelPage() {
   const t = useTranslations("threatIntel");
+  const currentUser = useCurrentUser();
   const [sources, setSources] = React.useState<SecuritySource[]>([]);
   const [imports, setImports] = React.useState<RuleImport[]>([]);
   const [rules, setRules] = React.useState<DetectionRule[]>([]);
@@ -277,7 +286,7 @@ export default function ThreatIntelPage() {
 
   async function transition(rule: DetectionRule, status: RuleStatus) {
     try {
-      await api.securityTransitionRule(rule.id, status);
+      await api.securityTransitionRule(rule.id, status, rule.current_version);
       await loadAll();
       if (detail?.rule.id === rule.id) {
         setDetail(await api.securityRule(rule.id));
@@ -633,16 +642,18 @@ export default function ThreatIntelPage() {
                       <TableCell className="tabular-nums">v{r.current_version}</TableCell>
                       <TableCell>
                         <div className="flex flex-wrap items-center gap-1">
-                          {(NEXT_STATUS[r.status] ?? []).map((next) => (
-                            <Button
-                              key={next}
-                              size="sm"
-                              variant={next === "revoked" ? "ghost" : "outline"}
-                              onClick={() => void transition(r, next)}
-                            >
-                              {t(`rules.actions.${next}`)}
-                            </Button>
-                          ))}
+                          {(NEXT_STATUS[r.status as RuleStatus] ?? [])
+                            .filter((next) => canRequestTransition(currentUser.role, next))
+                            .map((next) => (
+                              <Button
+                                key={next}
+                                size="sm"
+                                variant={next === "revoked" ? "ghost" : "outline"}
+                                onClick={() => void transition(r, next)}
+                              >
+                                {t(`rules.actions.${next}`)}
+                              </Button>
+                            ))}
                           <Button size="sm" variant="ghost" onClick={() => void api.securityRule(r.id).then(setDetail)}>
                             {t("rules.details")}
                             <ChevronDownIcon className="ml-1 size-3.5" />

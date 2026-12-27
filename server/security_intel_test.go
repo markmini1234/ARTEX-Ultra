@@ -109,13 +109,16 @@ detection:
 	}
 
 	// validated -> active is illegal; the API must refuse it with 409.
-	if w := request(http.MethodPost, fmt.Sprintf("/api/v1/security/rules/%d/transition", ruleID), `{"status":"active"}`); w.Code != http.StatusConflict {
+	if w := request(http.MethodPost, fmt.Sprintf("/api/v1/security/rules/%d/transition", ruleID), fmt.Sprintf(`{"status":"active","version":%d}`, promoted.Rule.CurrentVersion)); w.Code != http.StatusConflict {
 		t.Fatalf("illegal transition status=%d body=%s", w.Code, w.Body)
 	}
-	if w := request(http.MethodPost, fmt.Sprintf("/api/v1/security/rules/%d/transition", ruleID), `{"status":"approved"}`); w.Code != http.StatusOK {
+	if w := request(http.MethodPost, fmt.Sprintf("/api/v1/security/rules/%d/transition", ruleID), `{"status":"approved"}`); w.Code != http.StatusBadRequest {
+		t.Fatalf("approval without version status=%d body=%s", w.Code, w.Body)
+	}
+	if w := request(http.MethodPost, fmt.Sprintf("/api/v1/security/rules/%d/transition", ruleID), fmt.Sprintf(`{"status":"approved","version":%d}`, promoted.Rule.CurrentVersion)); w.Code != http.StatusOK {
 		t.Fatalf("approve status=%d body=%s", w.Code, w.Body)
 	}
-	if w := request(http.MethodPost, fmt.Sprintf("/api/v1/security/rules/%d/transition", ruleID), `{"status":"active"}`); w.Code != http.StatusOK {
+	if w := request(http.MethodPost, fmt.Sprintf("/api/v1/security/rules/%d/transition", ruleID), fmt.Sprintf(`{"status":"active","version":%d}`, promoted.Rule.CurrentVersion)); w.Code != http.StatusOK {
 		t.Fatalf("activate status=%d body=%s", w.Code, w.Body)
 	}
 

@@ -186,18 +186,18 @@ func TestRuleStateMachineApprovalAndRollback(t *testing.T) {
 		_, _ = d.Exec(`DELETE FROM sec_rule_imports WHERE source_id=$1`, src.ID)
 	})
 
-	if _, err := d.TransitionDetectionRule(rule.ID, RuleStatusActive, "tester"); !errors.Is(err, ErrSecurityInvalidState) {
+	if _, err := d.TransitionDetectionRule(rule.ID, RuleStatusActive, "tester", rule.CurrentVersion); !errors.Is(err, ErrSecurityInvalidState) {
 		t.Fatalf("validated -> active should be rejected, got %v", err)
 	}
-	if _, err := d.TransitionDetectionRule(rule.ID, RuleStatusApproved, "approver"); err != nil {
+	if _, err := d.TransitionDetectionRule(rule.ID, RuleStatusApproved, "approver", rule.CurrentVersion); err != nil {
 		t.Fatal(err)
 	}
-	active, err := d.TransitionDetectionRule(rule.ID, RuleStatusActive, "approver")
+	active, err := d.TransitionDetectionRule(rule.ID, RuleStatusActive, "activator", rule.CurrentVersion)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if active.ApprovedBy != "approver" || active.ApprovedAt == nil {
-		t.Fatalf("approval not recorded: %+v", active)
+		t.Fatalf("activation did not preserve the approving actor: %+v", active)
 	}
 
 	// A second document with new content adds v2 and drops the rule back to review.
@@ -215,6 +215,9 @@ func TestRuleStateMachineApprovalAndRollback(t *testing.T) {
 	if updated.Status != RuleStatusValidated {
 		t.Fatalf("status=%q, want %q after content change", updated.Status, RuleStatusValidated)
 	}
+	if _, err := d.TransitionDetectionRule(rule.ID, RuleStatusApproved, "approver", rule.CurrentVersion); !errors.Is(err, ErrSecurityStaleVersion) {
+		t.Fatalf("stale approval error=%v, want %v", err, ErrSecurityStaleVersion)
+	}
 
 	rolled, err := d.RollbackDetectionRule(rule.ID, 1, "auditor")
 	if err != nil {
@@ -222,6 +225,9 @@ func TestRuleStateMachineApprovalAndRollback(t *testing.T) {
 	}
 	if rolled.CurrentVersion != 3 {
 		t.Fatalf("rollback version=%d, want 3", rolled.CurrentVersion)
+	}
+	if rolled.Status != RuleStatusValidated || rolled.ApprovedBy != "" || rolled.ApprovedAt != nil {
+		t.Fatalf("rollback must require fresh approval: %+v", rolled)
 	}
 	versions, err := d.ListRuleVersions(rule.ID)
 	if err != nil {

@@ -103,10 +103,10 @@ func TestActiveRulesForRuntimeOnlyReturnsActive(t *testing.T) {
 	} else if containsRuleID(got, rule.ID) {
 		t.Fatalf("validated rule %d must not be consumed at runtime", rule.ID)
 	}
-	if _, err := d.TransitionDetectionRule(rule.ID, RuleStatusApproved, "tester"); err != nil {
+	if _, err := d.TransitionDetectionRule(rule.ID, RuleStatusApproved, "tester", rule.CurrentVersion); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := d.TransitionDetectionRule(rule.ID, RuleStatusActive, "tester"); err != nil {
+	if _, err := d.TransitionDetectionRule(rule.ID, RuleStatusActive, "tester", rule.CurrentVersion); err != nil {
 		t.Fatal(err)
 	}
 	got, err := d.ActiveRulesForRuntime("sigma")
