@@ -32,7 +32,7 @@ func TestTrafficDTOsPreserveWAFAssessment(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(raw), `"vendor_name":"Cloudflare"`) ||
-		!strings.Contains(string(raw), `"policy_version":"waf-passive-v1"`) {
+		!strings.Contains(string(raw), `"policy_version":"`+policy.WAFPolicyVersion+`"`) {
 		t.Fatalf("WAF assessment missing from API JSON: %s", raw)
 	}
 }

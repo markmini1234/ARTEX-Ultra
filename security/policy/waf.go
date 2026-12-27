@@ -9,7 +9,7 @@ import (
 
 // WAFPolicyVersion changes whenever the passive fingerprint set or thresholds
 // change, so stored traffic evidence remains explainable after an upgrade.
-const WAFPolicyVersion = "waf-passive-v1"
+const WAFPolicyVersion = "waf-passive-v2"
 
 const maxWAFBodyScan = 64 * 1024
 
@@ -47,10 +47,11 @@ type WAFAssessment struct {
 }
 
 type wafHeaderRule struct {
-	name     string
-	contains string
-	identity bool
-	action   bool
+	name         string
+	contains     string
+	identity     bool
+	corroborates bool
+	action       bool
 }
 
 type wafCookieRule struct {
@@ -59,6 +60,7 @@ type wafCookieRule struct {
 
 type wafBodyRule struct {
 	needle           string
+	allOf            []string
 	challenge        bool
 	requiresIdentity bool
 }
@@ -83,7 +85,7 @@ var wafVendorRules = []wafVendorRule{
 		cookies: []wafCookieRule{{prefix: "__cf_bm="}, {prefix: "cf_clearance="}},
 		body: []wafBodyRule{
 			{needle: "attention required! | cloudflare"},
-			{needle: "just a moment...", challenge: true},
+			{needle: "just a moment...", challenge: true, requiresIdentity: true},
 			{needle: "/cdn-cgi/challenge-platform/", challenge: true},
 			{needle: "cloudflare ray id"},
 		},
@@ -91,8 +93,8 @@ var wafVendorRules = []wafVendorRule{
 	{
 		id: "aws-waf", name: "AWS WAF",
 		headers: []wafHeaderRule{
-			{name: "x-amzn-requestid", identity: true},
-			{name: "x-amz-cf-id", identity: true},
+			{name: "x-amzn-requestid", corroborates: true},
+			{name: "x-amz-cf-id", corroborates: true},
 			{name: "x-amzn-waf-action", contains: "block", action: true},
 			{name: "x-amzn-waf-action", contains: "challenge", action: true},
 			{name: "x-amzn-waf-action", contains: "captcha", action: true},
@@ -101,8 +103,7 @@ var wafVendorRules = []wafVendorRule{
 		body: []wafBodyRule{
 			{needle: "request blocked by aws waf"},
 			{needle: "blocked by aws waf"},
-			{needle: "the request could not be satisfied", requiresIdentity: true},
-			{needle: "request blocked", requiresIdentity: true},
+			{needle: "request blocked", allOf: []string{"the request could not be satisfied"}},
 		},
 	},
 	{
@@ -134,8 +135,8 @@ var wafVendorRules = []wafVendorRule{
 		id: "modsecurity-crs", name: "ModSecurity / CRS",
 		headers: []wafHeaderRule{{name: "x-mod-security", identity: true}},
 		body: []wafBodyRule{
-			{needle: "modsecurity"},
-			{needle: "mod_security"},
+			{needle: "modsecurity", requiresIdentity: true},
+			{needle: "mod_security", requiresIdentity: true},
 			{needle: "the requested url was rejected. please consult with your administrator"},
 		},
 	},
@@ -193,6 +194,7 @@ func AssessWAF(in WAFObservation) (WAFAssessment, bool) {
 
 func assessWAFVendor(in WAFObservation, body string, rule wafVendorRule) (WAFAssessment, bool) {
 	identity := make([]WAFSignal, 0, len(rule.headers)+len(rule.cookies))
+	corroboration := make([]WAFSignal, 0, len(rule.headers))
 	actions := make([]WAFSignal, 0, len(rule.body)+1)
 	challenge := false
 
@@ -215,7 +217,11 @@ func assessWAFVendor(in WAFObservation, body string, rule wafVendorRule) (WAFAss
 			ID:       "waf_" + rule.id + "_header_" + headerRule.name,
 			Evidence: "response header " + headerRule.name + " matches the vendor profile",
 		}
-		if headerRule.identity {
+		if headerRule.corroborates {
+			signal.Weight = 0.15
+			signal.Evidence = "response header " + headerRule.name + " corroborates the vendor profile"
+			corroboration = append(corroboration, signal)
+		} else if headerRule.identity {
 			signal.Weight = 0.15
 			identity = append(identity, signal)
 		}
@@ -248,6 +254,16 @@ func assessWAFVendor(in WAFObservation, body string, rule wafVendorRule) (WAFAss
 		if !strings.Contains(body, bodyRule.needle) {
 			continue
 		}
+		allPresent := true
+		for _, companion := range bodyRule.allOf {
+			if !strings.Contains(body, companion) {
+				allPresent = false
+				break
+			}
+		}
+		if !allPresent {
+			continue
+		}
 		if bodyRule.requiresIdentity && len(identity) == 0 {
 			continue
 		}
@@ -264,7 +280,10 @@ func assessWAFVendor(in WAFObservation, body string, rule wafVendorRule) (WAFAss
 		return WAFAssessment{}, false
 	}
 
-	signals := append(append([]WAFSignal{}, identity...), actions...)
+	signals := make([]WAFSignal, 0, len(identity)+len(corroboration)+len(actions)+1)
+	signals = append(signals, identity...)
+	signals = append(signals, corroboration...)
+	signals = append(signals, actions...)
 	signals = append(signals, WAFSignal{
 		ID:       "waf_intercept_status",
 		Evidence: "HTTP " + strconv.Itoa(in.StatusCode) + " interception response",

@@ -25,6 +25,22 @@ func TestAssessWAFVendorProfiles(t *testing.T) {
 			body:   "Request blocked", wantVendor: "aws-waf", wantIntercept: WAFInterceptBlock,
 		},
 		{
+			name: "aws waf action header alone", status: http.StatusForbidden,
+			header: http.Header{"X-Amzn-Waf-Action": {"BLOCK"}},
+			body:   "generic application response", wantVendor: "aws-waf", wantIntercept: WAFInterceptBlock,
+		},
+		{
+			name: "aws waf challenge action header", status: http.StatusForbidden,
+			header:     http.Header{"X-Amzn-Waf-Action": {"CHALLENGE"}},
+			wantVendor: "aws-waf", wantIntercept: WAFInterceptChallenge,
+		},
+		{
+			name: "aws waf cloudfront block page", status: http.StatusForbidden,
+			header:     http.Header{"Server": {"CloudFront"}, "X-Amz-Cf-Id": {"abc"}},
+			body:       "The request could not be satisfied. Request blocked.",
+			wantVendor: "aws-waf", wantIntercept: WAFInterceptBlock,
+		},
+		{
 			name: "akamai block", status: http.StatusForbidden,
 			header: http.Header{"Server": {"AkamaiGHost"}},
 			body:   "Access Denied Reference #18.abc", wantVendor: "akamai", wantIntercept: WAFInterceptBlock,
@@ -38,6 +54,11 @@ func TestAssessWAFVendorProfiles(t *testing.T) {
 			name: "modsecurity block", status: http.StatusNotAcceptable,
 			body:       "The requested URL was rejected. Please consult with your administrator. ModSecurity",
 			wantVendor: "modsecurity-crs", wantIntercept: WAFInterceptBlock,
+		},
+		{
+			name: "modsecurity identity with short block text", status: http.StatusForbidden,
+			header: http.Header{"X-Mod-Security": {"On"}},
+			body:   "Request blocked by ModSecurity", wantVendor: "modsecurity-crs", wantIntercept: WAFInterceptBlock,
 		},
 		{
 			name: "safeline block", status: http.StatusForbidden,
@@ -99,6 +120,29 @@ func TestAssessWAFAvoidsFalsePositives(t *testing.T) {
 			name: "vendor action explicitly allows", status: http.StatusForbidden,
 			header: http.Header{"X-Amzn-Waf-Action": {"ALLOW"}},
 			body:   "application-specific forbidden response",
+		},
+		{
+			name: "cloudfront generic 403", status: http.StatusForbidden,
+			header: http.Header{"Server": {"CloudFront"}, "X-Amz-Cf-Id": {"abc"}},
+			body:   "The request could not be satisfied.",
+		},
+		{
+			name: "api gateway generic 403 with block wording", status: http.StatusForbidden,
+			header: http.Header{"X-Amzn-Requestid": {"abc"}},
+			body:   `{"error":"request blocked"}`,
+		},
+		{
+			name: "aws waf allow header with cloudfront id and generic wording", status: http.StatusForbidden,
+			header: http.Header{"X-Amzn-Waf-Action": {"ALLOW"}, "X-Amz-Cf-Id": {"abc"}},
+			body:   "Request blocked by application policy.",
+		},
+		{
+			name: "modsecurity mention on 403", status: http.StatusForbidden,
+			body: "This site uses ModSecurity to protect forms.",
+		},
+		{
+			name: "cloudflare challenge wording without vendor identity", status: http.StatusForbidden,
+			body: "Please wait. Just a moment...",
 		},
 	}
 	for _, tc := range tests {
