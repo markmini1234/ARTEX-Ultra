@@ -1,0 +1,140 @@
+/*
+label: HexStrike
+value: hexstrike
+
+Palet night-ops case file, disamakan dengan konsol HexStrike: ground hitam kebiruan, satu aksen teal
+sebagai sinyal, merah hanya untuk bahaya, sudut rapat, angka mono. Preset ini tidak memuat aset
+eksternal supaya tetap utuh di lokasi client yang tanpa internet.
+*/
+
+:root[data-theme-preset="hexstrike"] {
+  --radius: 0.4rem;
+  --background: #eef4f2;
+  --foreground: #10181a;
+  --card: #ffffff;
+  --card-foreground: #10181a;
+  --popover: #ffffff;
+  --popover-foreground: #10181a;
+  --primary: #17806b;
+  --primary-foreground: #f2fffb;
+  --secondary: #e2ecea;
+  --secondary-foreground: #10181a;
+  --muted: #e6eeec;
+  --muted-foreground: #516563;
+  --accent: #d8ebe6;
+  --accent-foreground: #0b3b31;
+  --destructive: #c33a2f;
+  --border: #cddbd8;
+  --input: #cddbd8;
+  --ring: #17806b;
+  --chart-1: #17806b;
+  --chart-2: #2fb89a;
+  --chart-3: #6aa9a0;
+  --chart-4: #7d6ee0;
+  --chart-5: #c78a2b;
+  --sidebar: #f6faf9;
+  --sidebar-foreground: #10181a;
+  --sidebar-primary: #17806b;
+  --sidebar-primary-foreground: #f2fffb;
+  --sidebar-accent: #d8ebe6;
+  --sidebar-accent-foreground: #0b3b31;
+  --sidebar-border: #d6e2df;
+  --sidebar-ring: #17806b;
+}
+
+.dark:root[data-theme-preset="hexstrike"] {
+  --background: #05080a;
+  --foreground: #e9f2f0;
+  --card: #0c1214;
+  --card-foreground: #e9f2f0;
+  --popover: #0c1214;
+  --popover-foreground: #e9f2f0;
+  --primary: #5fe3c4;
+  --primary-foreground: #03211a;
+  --secondary: #131c1f;
+  --secondary-foreground: #b9c8c5;
+  --muted: #101a1d;
+  --muted-foreground: #80908e;
+  --accent: #1a2529;
+  --accent-foreground: #e9f2f0;
+  --destructive: #ff5a4e;
+  --border: #1c282c;
+  --input: #1c282c;
+  --ring: #5fe3c4;
+  --chart-1: #5fe3c4;
+  --chart-2: #2fb89a;
+  --chart-3: #7fb8d8;
+  --chart-4: #a99af0;
+  --chart-5: #f4b740;
+  --sidebar: #070d0f;
+  --sidebar-foreground: #c3d2cf;
+  --sidebar-primary: #5fe3c4;
+  --sidebar-primary-foreground: #03211a;
+  --sidebar-accent: #131d20;
+  --sidebar-accent-foreground: #e9f2f0;
+  --sidebar-border: #162225;
+  --sidebar-ring: #5fe3c4;
+}
+
+/* Ground yang sama dengan konsol: satu sumber cahaya dingin dari kiri atas + grid survei tipis. */
+.dark:root[data-theme-preset="hexstrike"] body {
+  background-image:
+    radial-gradient(60rem 36rem at 12% -12%, rgb(95 227 196 / 0.1), transparent 62%),
+    radial-gradient(40rem 30rem at 105% 8%, rgb(60 140 200 / 0.06), transparent 60%),
+    linear-gradient(var(--line-soft, rgb(160 220 210 / 0.06)) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-soft, rgb(160 220 210 / 0.06)) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  background-attachment: fixed;
+}
+
+/* Panel sampul (login/setup): ground gelap, grid survei, satu lampu dingin — bukan slab teal penuh,
+   karena teal di konsol dipakai sebagai sinyal, bukan latar. */
+/* Panel sampul selalu gelap di kedua mode — poster case-file, bukan bidang tema. Teks dan logo di
+   dalamnya karena itu memakai warna tetap, bukan token mode. */
+:root[data-theme-preset="hexstrike"] .case-panel {
+  background-color: #060b0d;
+  background-image:
+    radial-gradient(34rem 26rem at 30% 12%, rgb(95 227 196 / 0.16), transparent 62%),
+    linear-gradient(rgb(160 220 210 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(160 220 210 / 0.05) 1px, transparent 1px);
+  background-size: auto, 40px 40px, 40px 40px;
+  box-shadow: inset -1px 0 0 #162225;
+  color: #e9f2f0;
+}
+:root[data-theme-preset="hexstrike"] .case-panel .case-stamp { color: #5fe3c4; }
+:root[data-theme-preset="hexstrike"] .case-panel .case-note { color: #80908e; }
+.case-stamp {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+/* Judul, kepala tabel, dan label grup mengikuti nada case-file konsol: stempel kapital, mono,
+   renggang — bukan judul marketing. */
+:root[data-theme-preset="hexstrike"] main h1 {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-weight: 800;
+}
+:root[data-theme-preset="hexstrike"] thead th {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-theme-preset="hexstrike"] [data-slot="sidebar-group-label"] {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.dark:root[data-theme-preset="hexstrike"] [data-slot="badge"],
+.dark:root[data-theme-preset="hexstrike"] .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+/* Tombol aksi utama memakai aksen penuh, seperti tombol primary konsol; yang lain tetap bergaris. */
+.dark:root[data-theme-preset="hexstrike"] [data-slot="button"].bg-primary {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.28) inset, 0 8px 22px -12px rgb(95 227 196 / 0.5);
+}

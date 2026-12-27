@@ -27,12 +27,12 @@ type KindMeta = { icon: LucideIcon; iconBg: string; hex: string; size: number };
 
 const kindMeta: Record<Kind, KindMeta> = {
   company: { icon: Building2, iconBg: "bg-slate-500", hex: "#64748b", size: 46 },
-  root_domain: { icon: Globe, iconBg: "bg-indigo-500", hex: "#6366f1", size: 38 },
-  subdomain: { icon: Waypoints, iconBg: "bg-blue-500", hex: "#3b82f6", size: 30 },
-  ip: { icon: Server, iconBg: "bg-cyan-600", hex: "#0891b2", size: 28 },
-  service: { icon: Radio, iconBg: "bg-amber-500", hex: "#f59e0b", size: 26 },
-  app: { icon: AppWindow, iconBg: "bg-fuchsia-500", hex: "#d946ef", size: 26 },
-  endpoint: { icon: Link2, iconBg: "bg-rose-500", hex: "#f43f5e", size: 20 },
+  root_domain: { icon: Globe, iconBg: "bg-teal-600", hex: "#2fb89a", size: 38 },
+  subdomain: { icon: Waypoints, iconBg: "bg-teal-500", hex: "#5fe3c4", size: 30 },
+  ip: { icon: Server, iconBg: "bg-sky-700", hex: "#4f9bb8", size: 28 },
+  service: { icon: Radio, iconBg: "bg-amber-500", hex: "#f4b740", size: 26 },
+  app: { icon: AppWindow, iconBg: "bg-violet-500", hex: "#a99af0", size: 26 },
+  endpoint: { icon: Link2, iconBg: "bg-red-500", hex: "#ff5a4e", size: 20 },
 };
 
 // G6 节点图标用平台一致的 lucide 图标：把 lucide 的 SVG 路径（v1.22）渲染成白色描边的
