@@ -18,7 +18,7 @@ Each positive result contains a stable vendor ID and display name, confidence, i
 
 ## Decision boundary
 
-Only these response statuses enter classification: `403`, `405`, `406`, `429`, `451` and `503`. A blocking status alone is never enough. The response must also contain a recognized interception header, challenge marker or vendor-specific block-page signature. Vendor identity headers can corroborate a signature but cannot classify a response on their own.
+Only these response statuses enter classification: `403`, `405`, `406`, `429`, `451` and `503`. A blocking status alone is never enough. The response must also contain a recognized interception header, challenge marker or vendor-specific block-page signature. Vendor identity headers can corroborate a signature but cannot classify a response on their own. Generic hosting headers, such as CloudFront's `x-amz-cf-id` and API Gateway's `x-amzn-requestid`, count only as corroboration for AWS WAF; a WAF action header or a specific block-page signature is still required. A bare ModSecurity product name also needs the `x-mod-security` identity header, while the product's standard rejection text remains sufficient on its own.
 
 This conservative boundary intentionally does not classify:
 
