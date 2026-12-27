@@ -38,8 +38,8 @@ COPY dist/${TARGETARCH}/artex /app/artex
 COPY start.sh /app/start.sh
 RUN chmod +x /app/artex /app/start.sh
 COPY skills/ /app/skills/
-# data/(SQLite + jwt.key) 영속화 지점
-VOLUME ["/app/data"]
+# 작업 데이터와 파일 관리자에 노출되지 않는 제어 평면 키의 영속화 지점
+VOLUME ["/app/data", "/app/.artex-keys"]
 EXPOSE 8787 8788
 ENTRYPOINT ["/app/start.sh"]
 CMD ["-addr", ":8787", "-proxy", ":8788"]

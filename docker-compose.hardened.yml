@@ -9,8 +9,8 @@
 services:
   artex:
     read_only: true
-    # The app writes run state under /app/data (mounted) and scratch files under
-    # /tmp. Everything else is read-only.
+    # The app writes run state under /app/data, control-plane keys under
+    # /app/.artex-keys (both mounted), and scratch files under /tmp.
     tmpfs:
       - /tmp:size=512m,mode=1777
     security_opt:

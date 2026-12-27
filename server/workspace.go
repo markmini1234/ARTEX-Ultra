@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"errors"
 	"io"
 	"mime/multipart"
 	"net/http"
@@ -22,6 +23,13 @@ const (
 	maxWorkspaceRead   = 2 << 20   // 2 MiB: files bigger than this aren't inlined for view/edit (download instead)
 	maxWorkspaceUpload = 512 << 20 // 512 MiB per upload request
 )
+
+var workspaceDeniedRoots = map[string]struct{}{
+	"jwt.key":                  {},
+	"release-signing.key":      {},
+	"release-signing.next.key": {},
+	"secrets":                  {},
+}
 
 // 사용자에게 노출되는 오류 문구(한국어). 경로·페이로드·err.Error() 원문은 그대로 둔다.
 // workspace → "작업 공간"(용어집 정본).
@@ -45,11 +53,79 @@ func (s *Server) wsResolve(rel string) (string, bool) {
 	base := filepath.Clean(s.m.dir)
 	rel = strings.TrimPrefix(strings.TrimSpace(rel), "/")
 	clean := filepath.Clean("/" + rel) // e.g. "/a/../../etc" → "/etc" (still rooted at "/")
+	first := normalizeWorkspaceRoot(strings.SplitN(strings.TrimPrefix(filepath.ToSlash(clean), "/"), "/", 2)[0])
+	if _, denied := workspaceDeniedRoots[first]; denied {
+		return "", false
+	}
 	abs := filepath.Clean(filepath.Join(base, clean))
 	if abs != base && !strings.HasPrefix(abs, base+string(os.PathSeparator)) {
 		return "", false
 	}
+	if abs == base {
+		return abs, true
+	}
+	if hasSymlinkComponent(base, abs) {
+		return "", false
+	}
+	realBase, err := filepath.EvalSymlinks(base)
+	if err != nil {
+		return "", false
+	}
+	realAbs, err := filepath.EvalSymlinks(abs)
+	if err != nil {
+		if !errors.Is(err, os.ErrNotExist) {
+			return "", false
+		}
+		missing := make([]string, 0, 2)
+		existing := abs
+		for {
+			missing = append(missing, filepath.Base(existing))
+			existing = filepath.Dir(existing)
+			realExisting, existingErr := filepath.EvalSymlinks(existing)
+			if existingErr == nil {
+				realAbs = realExisting
+				for i := len(missing) - 1; i >= 0; i-- {
+					realAbs = filepath.Join(realAbs, missing[i])
+				}
+				break
+			}
+			if !errors.Is(existingErr, os.ErrNotExist) || existing == filepath.Dir(existing) {
+				return "", false
+			}
+		}
+	}
+	realRel, err := filepath.Rel(realBase, realAbs)
+	if err != nil || realRel == ".." || strings.HasPrefix(realRel, ".."+string(os.PathSeparator)) || filepath.IsAbs(realRel) {
+		return "", false
+	}
 	return abs, true
+}
+
+func normalizeWorkspaceRoot(name string) string {
+	name = strings.TrimRight(name, " .")
+	if colon := strings.IndexByte(name, ':'); colon >= 0 {
+		name = name[:colon]
+	}
+	return strings.ToLower(name)
+}
+
+func hasSymlinkComponent(base, target string) bool {
+	rel, err := filepath.Rel(base, target)
+	if err != nil || rel == "." {
+		return false
+	}
+	current := base
+	for _, part := range strings.Split(rel, string(os.PathSeparator)) {
+		current = filepath.Join(current, part)
+		info, err := os.Lstat(current)
+		if errors.Is(err, os.ErrNotExist) {
+			return false
+		}
+		if err != nil || info.Mode()&os.ModeSymlink != 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // wsRel renders an absolute path back as a workspace-relative path (forward slashes).
@@ -93,6 +169,9 @@ func (s *Server) wsList(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]wsEntry, 0, len(ents))
 	for _, e := range ents {
+		if _, denied := workspaceDeniedRoots[normalizeWorkspaceRoot(e.Name())]; denied {
+			continue
+		}
 		info, err := e.Info()
 		if err != nil {
 			continue

@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -86,5 +87,21 @@ func TestWorkspaceHandlerResponsesLocalized(t *testing.T) {
 			}
 			assertKoreanError(t, c.name, got)
 		})
+	}
+}
+
+func TestWorkspaceWriteAllowsMissingParentDirectories(t *testing.T) {
+	dir := t.TempDir()
+	s := &Server{m: &Manager{dir: dir}}
+	req := httptest.NewRequest(http.MethodPost, "/api/workspace/write",
+		strings.NewReader(`{"path":"new/nested/file.txt","content":"ok"}`))
+	rec := httptest.NewRecorder()
+	s.wsWrite(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("nested write = %d %s", rec.Code, rec.Body)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "new", "nested", "file.txt"))
+	if err != nil || string(got) != "ok" {
+		t.Fatalf("nested file = %q, err = %v", got, err)
 	}
 }

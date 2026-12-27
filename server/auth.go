@@ -71,23 +71,30 @@ const (
 )
 
 // loadOrCreateJWTKey reads the 32-byte signing key from keyDir/jwt.key. keyDir is
-// the project base dir (next to the executable), NOT the browsable workspace root
+// the private control-key directory, NOT the browsable workspace root
 // (dataDir) — the signing key must never be listable/downloadable via the file
 // manager. Legacy installs kept it at dataDir/jwt.key; if present there and not yet
 // at the new location, it is migrated (key preserved, so sessions stay valid) and
 // the old file removed so it disappears from the workspace. On first run a random
 // key is generated and persisted.
-func loadOrCreateJWTKey(keyDir, dataDir string) ([]byte, error) {
+func loadOrCreateJWTKey(keyDir, dataDir string, legacyDirs ...string) ([]byte, error) {
 	path := filepath.Join(keyDir, jwtKeyFilename)
-	// one-time migration out of the old in-workspace location.
-	if legacy := filepath.Join(dataDir, jwtKeyFilename); legacy != path {
-		if _, err := os.Stat(path); os.IsNotExist(err) {
-			if data, rerr := os.ReadFile(legacy); rerr == nil {
-				if werr := os.WriteFile(path, data, 0o600); werr == nil {
-					_ = os.Remove(legacy)
-					log.Printf("[auth] moved JWT key from %s to %s (out of the discoverable workspace)", legacy, path)
-				}
-			}
+	if err := os.MkdirAll(keyDir, 0o700); err != nil {
+		return nil, fmt.Errorf("create jwt key directory: %w", err)
+	}
+	legacyPaths := []string{
+		filepath.Join(filepath.Dir(keyDir), jwtKeyFilename),
+		filepath.Join(dataDir, jwtKeyFilename),
+	}
+	for _, dir := range legacyDirs {
+		legacyPaths = append(legacyPaths, filepath.Join(dir, jwtKeyFilename))
+	}
+	for _, legacy := range legacyPaths {
+		if filepath.Clean(legacy) == filepath.Clean(path) {
+			continue
+		}
+		if err := migrateControlKey(legacy, path); err != nil {
+			return nil, fmt.Errorf("migrate jwt key from %s: %w", legacy, err)
 		}
 	}
 	if data, err := os.ReadFile(path); err == nil && len(strings.TrimSpace(string(data))) >= 32 {
