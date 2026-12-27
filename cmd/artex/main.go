@@ -62,8 +62,17 @@ func run() int {
 		addr    = flag.String("addr", "127.0.0.1:8787", "HTTP listen address (default accepts local connections only; use :8787 to serve other hosts)")
 		dataDir = flag.String("data", filepath.Join(config.BaseDir(), "data"), "data directory for SQLite stores (default: data/ next to the executable)")
 		proxy   = flag.String("proxy", "127.0.0.1:8788", "traffic recording proxy address (empty to disable)")
+		// Desktop launch: with no -addr the console opens by itself, so a
+		// double-clicked binary is usable without a terminal. See browser.go.
+		openBr = flag.String("open-browser", "auto", "open the console in the default browser: auto (only when -addr is not given), always, or never")
 	)
 	flag.Parse()
+	addrSet := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "addr" {
+			addrSet = true
+		}
+	})
 
 	// hand the build version to the server package so GET /api/health can report it
 	// to the frontend top bar.
@@ -134,6 +143,24 @@ func run() int {
 			log.Fatalf("serve: %v", err)
 		}
 	}()
+
+	// Open the console after the port is actually accepting, so the browser
+	// never races the listener into a connection error. Best-effort: a
+	// headless host simply logs why it could not open one.
+	if shouldOpenBrowser(*openBr, addrSet) {
+		go func() {
+			if u, err := browserURL(*addr); err == nil {
+				waitListening(ctx, *addr)
+				if err := openBrowser(u); err != nil {
+					log.Printf("[browser] could not open %s: %v", u, err)
+				} else {
+					log.Printf("[browser] console opened at %s", u)
+				}
+			} else {
+				log.Printf("[browser] invalid -addr %q: %v", *addr, err)
+			}
+		}()
+	}
 
 	// Two ways out: a signal (normal stop → exit 0, the start script stops looping)
 	// or a staged update / rollback (→ exit 75, the script relaunches us and the

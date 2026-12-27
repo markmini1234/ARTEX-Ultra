@@ -52,6 +52,10 @@ Known gaps are tracked rather than glossed over: per-task kernel-level sandboxin
 
 - Distinguish task report loading failures from empty reports and offer a retry button. Late responses from a previous task cannot replace the current task report.
 
+### Desktop launch
+
+- **The console opens by itself on a bare launch.** Running the binary (or `start.bat` on Windows) with no `-addr` now opens `http://127.0.0.1:8787` in the default browser once the port is accepting, so the packaged Windows build works as click-and-run instead of asking the operator to read the banner and paste a URL. The new `-open-browser` flag takes `auto` (default: only when `-addr` was not given), `always`, or `never`; an explicit `-addr` keeps the old behaviour, so serving a LAN address from a terminal does not spawn a browser on the server. A headless host just logs that no browser could be opened and keeps serving.
+
 ## [0.3.15-global.1] · 2026-10-14 · ARTEX-global transition release
 
 The release that turns the Korean edition (`0.3.15-ko.1`) into ARTEX-global, a multilingual edition for defenders and researchers worldwide. Based on upstream ARTEX 0.3.15; no agent features were changed.
