@@ -888,6 +888,10 @@ func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 		if open, err := t.Store.HasOpenGoal(); err == nil && !open {
 			t.drainTriggers() // 丢弃累积的 done/finding 触发，避免 goalless 长会话里无界增长
 			if active, err := t.Store.HasActiveIntent(); err == nil && !active {
+				// ARTEX-EXT(graph): verified completion gate before goalless done.
+				if !e.extCompletionAllowed(ctx, t, false) {
+					return
+				}
 				// frontier 抽干且无在跑意图 → 收尾。用 Guarded 版做 CAS，避免踩到并发的
 				// pause/delete/超时收尾的状态转换。
 				if won, err := e.m.SetTaskStatusGuarded(t.ID, "done"); err != nil {
@@ -926,6 +930,11 @@ func (e *Engine) plannerLoop(ctx context.Context, t *Task) {
 		case err != nil && ectx.Err() == nil:
 			log.Printf("[planner] task %s planning error: %v", t.ID, err)
 		case met:
+			// ARTEX-EXT(graph): verified completion gate + deadline-aware guard.
+			if !e.extCompletionAllowed(ectx, t, false) {
+				log.Printf("[planner] task %s goals met but completion blocked by ext gate", t.ID)
+				break
+			}
 			log.Printf("[planner] task %s goals met: %s", t.ID, reason)
 			// 所有目标达成 → 持久化任务状态为 done（前端 DTO 会优先展示该终态）。
 			if err := e.m.SetTaskStatus(t.ID, "done"); err != nil {
@@ -1027,7 +1036,8 @@ func (e *Engine) runIntent(ctx context.Context, t *Task, name string, worker *ag
 	e.stampFirstRun(t) // 首次真正执行 → 盖 first_run_at + 算 deadline(仅带 timeout 的任务)
 	e.touch(t.ID)
 	emit := func(r db.Activity) { e.emitActivity(t, r) }
-	ectx := e.clockCtx(e.execContextFor(ctx, t.ID), t, false) // cancellable by Pause; 带任务 deadline
+	// ARTEX-EXT(graph): optional per-intent deadline clamp (default-off flag).
+	ectx := e.intentClockCtx(e.execContextFor(ctx, t.ID), t, intent)
 	if ectx.Err() != nil || e.IsDeleting(t.ID) {
 		if err := transitionIntentState(t.Store, intent.ID, "running", "open"); err != nil {
 			log.Printf("[worker %s] task %s intent #%d failed to revert after claim: %v", name, t.ID, intent.ID, err)

@@ -760,6 +760,8 @@ func (s *Server) chatAgentRef() *agent.ChatAgent {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	s.registerSideRoutes(mux)
+	// ARTEX-EXT(kernel): mount /api/ext/... routes (existing auth applies).
+	s.registerExtRoutes(mux)
 
 	// Auth routes — exempt from JWT check (handled in requireAuth)
 	mux.HandleFunc("GET /api/auth/status", s.authStatus)
@@ -2487,6 +2489,10 @@ func (s *Server) patchFinding(w http.ResponseWriter, r *http.Request) {
 	if body.Status != nil {
 		if !db.ValidFindingStatus(*body.Status) {
 			writeErr(w, 400, "bad status: "+*body.Status)
+			return
+		}
+		// ARTEX-EXT(evidence): gate confirmation behind ext.evidence.enabled (default off).
+		if *body.Status == db.FindingConfirmed && s.extEvidenceGate(w, r, id) {
 			return
 		}
 		// 走带通知的版本：状态更新与「状态变更推送事件」在同一事务里落库，

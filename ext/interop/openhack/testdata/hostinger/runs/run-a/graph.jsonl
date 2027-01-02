@@ -1,0 +1,8 @@
+{"at": 1798587696.988, "op": "node", "id": "goal:target", "kind": "goal", "label": "https://www.hostinger.com", "data": {"status": "testing"}}
+{"at": 1798587716.237, "op": "node", "id": "route:/", "kind": "asset", "label": "/", "data": {"asset": "route", "found_by": "crawl", "status_code": 200, "probes": 0}}
+{"at": 1798587716.237, "op": "edge", "source": "goal:target", "target": "route:/", "kind": "has", "data": {}}
+{"at": 1798587716.238, "op": "node", "id": "route:/{id}${a.value", "kind": "asset", "label": "/{id}${a.value", "data": {"asset": "route", "found_by": "javascript", "status_code": null, "probes": 0}}
+{"at": 1798587716.238, "op": "edge", "source": "goal:target", "target": "route:/{id}${a.value", "kind": "has", "data": {}}
+{"at": 1798587716.238, "op": "node", "id": "route:/site.webmanifest", "kind": "asset", "label": "/site.webmanifest", "data": {"asset": "route", "found_by": "crawl", "status_code": 200, "probes": 0}}
+{"at": 1798587716.238, "op": "edge", "source": "goal:target", "target": "route:/site.webmanifest", "kind": "has", "data": {}}
+{"at": 1798587716.238, "op": "node", "id": "route:/.well-known/ai-catalog.json", "kind": "asset", "label": "/.well-known/ai-catalog.json", "data": {"asset": "route", "found_by": "crawl", "status_code": 200, "probes": 0}}

@@ -10,6 +10,7 @@ import (
 
 	"github.com/Autumn-27/artex/agent"
 	"github.com/Autumn-27/artex/db"
+	extgraph "github.com/Autumn-27/artex/ext/graph"
 )
 
 // admitPausedTask 재개 경로(requirePaused)의 사전 조건 검증 오류 문구다. 두 문구는
@@ -81,6 +82,15 @@ func (s *Server) startTaskEngine(t *Task) {
 	}
 	if ctx.Err() != nil || s.engine.IsDeleting(t.ID) {
 		return
+	}
+	// ARTEX-EXT(graph): optional deterministic intent seeding at task start
+	// (feature-flagged ext.graph.seed.enabled, default OFF).
+	if taskID, _ := strconv.ParseInt(t.ID, 10, 64); taskID > 0 && s.m != nil && s.m.PG() != nil {
+		if res, applied, err := extgraph.AutoSeedTask(ctx, s.m.PG().DB, s.m.PG(), nil, taskID, t.ExpID); err != nil {
+			log.Printf("[ext-graph] task %s auto-seed failed: %v", t.ID, err)
+		} else if applied {
+			log.Printf("[ext-graph] task %s deterministic seed: created=%d skipped=%d", t.ID, res.CreatedCount, res.SkippedCount)
+		}
 	}
 	s.engine.Run(s.ctx, t)
 }

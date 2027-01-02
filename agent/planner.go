@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/Autumn-27/artex/db"
+	"github.com/Autumn-27/artex/ext/graph/verify"
 	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/artex/security/sandbox"
 	"github.com/Autumn-27/norma/agentcore"
@@ -369,6 +370,8 @@ func (p *Planner) Plan(ctx context.Context, taskID int64, as *db.AssetStore, ts 
 	tsx.SetCoverageEnabled(as == nil || as.CoverageEnabled(taskID))
 	tsx.killWork = p.killWork   // enable kill_work tool (nil = unavailable)
 	tsx.steerWork = p.steerWork // enable steer_work tool (nil = unavailable)
+	// ARTEX-EXT(graph): wire the verified-completion gate into prove_goal/goal_met.
+	tsx.completionGate = verify.CompletionGateFunc(taskID, ts.ID())
 	if origin, _ := ts.OriginFactID(); origin > 0 {
 		tsx.SetOwnerNode(origin) // planner-side anchors default to the task root (origin fact)
 	}

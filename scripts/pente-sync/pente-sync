@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# pente-sync — manual ARTEX Ultra -> pente central intelligence sync via SSH.
+# Usage: pente-sync [--target ALVO] [--out-only DIR]
+# Streams every ARTEX record as NDJSON over ssh stdin into `pente ingest-artex`.
+set -euo pipefail
+HOST="${PENTE_CENTRAL_HOST:-root@100.93.40.119}"
+EXPORT="/opt/artex-ultra/pente_sync_export.py"
+REMOTE_CMD="/root/pente/tools/agents/pente ingest-artex --stdin"
+python3 "$EXPORT" "$@" | ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 "$HOST" "$REMOTE_CMD"

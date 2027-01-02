@@ -213,7 +213,11 @@ func (e *Engine) settleTask(ctx context.Context, t *Task) {
 	// 守卫(SetTaskStatusGuarded)会拒绝覆盖,保留 completed 语义。
 	status := "timeout"
 	if met {
-		status = "done"
+		// ARTEX-EXT(graph): deadline-aware final completion gate (final=true
+		// skips only the deadline guard; coverage/validator gate still applies).
+		if e.extCompletionAllowed(ctx, t, true) {
+			status = "done"
+		}
 	}
 	won, err := e.m.SetTaskStatusGuarded(t.ID, status)
 	switch {

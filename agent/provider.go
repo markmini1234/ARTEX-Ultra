@@ -134,6 +134,10 @@ func compactionConfig(windowTokens int) *compaction.Config {
 	if windowTokens <= 0 {
 		windowTokens = defaultWindowK * 1000
 	}
+	// ARTEX-EXT(tuning): context summarization parameters (trigger bytes,
+	// retained history, reasoning on/off, tool-call cap) are stored/validated
+	// by ext/tuning and exposed at /api/ext/tuning/summarizer. Map them into
+	// compaction.Config / agentcore options here when enabling the module.
 	return &compaction.Config{ContextWindow: windowTokens}
 }
 

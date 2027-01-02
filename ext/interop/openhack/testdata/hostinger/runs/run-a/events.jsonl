@@ -1,0 +1,8 @@
+{"at": "2026-12-29T23:41:36+00:00", "event": "graph", "op": "node", "id": "goal:target", "kind": "goal", "label": "https://www.hostinger.com", "data": {"status": "testing"}}
+{"at": "2026-12-29T23:41:36+00:00", "event": "phase", "text": "starting sandbox"}
+{"at": "2026-12-29T23:41:37+00:00", "event": "sandbox", "text": "live traffic log: docker logs -f ph4-f923d2338d51-proxy"}
+{"at": "2026-12-29T23:41:38+00:00", "event": "progress", "text": "copied 1656 source files into the sandbox at /work/source"}
+{"at": "2026-12-29T23:41:44+00:00", "event": "progress", "text": "per-role models: planner=deepseek-v41-flash(high), research=thinkingmachines/inkling-2-small(xhigh), advocate=thinkingmachines/inkling-2-small(xhigh), validator=deepseek-v41-flash(high), judge=deepseek-v41-flash(high), proof=deepseek-v41-flash(high)"}
+{"at": "2026-12-29T23:41:44+00:00", "event": "phase", "text": "mapping https://www.hostinger.com: links, scripts, standard files and wordlists"}
+{"at": "2026-12-29T23:41:56+00:00", "event": "asset", "url": "https://www.hostinger.com/", "path": "/", "status": 200, "kind": "page", "source": "crawl", "allow": ""}
+{"at": "2026-12-29T23:41:56+00:00", "event": "graph", "op": "node", "id": "route:/", "kind": "asset", "label": "/", "data": {"asset": "route", "found_by": "crawl", "status_code": 200, "probes": 0}}

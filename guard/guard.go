@@ -51,6 +51,8 @@ type Guard struct {
 	// running task cannot slip a call through while the operator is stopping it.
 	emergencyStop   atomic.Bool
 	emergencyStopFn func() bool
+	// ARTEX-EXT(policy): optional hard platform policy guard (scope/caps/rate).
+	actionGuard func(ctx context.Context, tool string, input []byte) (bool, string)
 	// onQuarantine pauses the whole task when a Critical assessment fires. nil =
 	// no quarantine handler (the call is still blocked, the task keeps running).
 	onQuarantine func(taskID, reason string)
@@ -126,6 +128,13 @@ func (g *Guard) WithEmergencyStopFunc(fn func() bool) *Guard {
 	return g
 }
 
+// ARTEX-EXT(policy): wire the ext/policy action guard (scope allowlist + caps)
+// into the PreToolUse chain. nil disables (default-off behavior).
+func (g *Guard) WithActionGuard(fn func(ctx context.Context, tool string, input []byte) (bool, string)) *Guard {
+	g.actionGuard = fn
+	return g
+}
+
 // Hooks returns the hook registry to attach to an agent session.
 func (g *Guard) Hooks() *hook.Registry { return g.reg }
 
@@ -184,6 +193,15 @@ func (g *Guard) preToolUse(ctx context.Context, ev hook.Event) hook.Result {
 		})
 		return g.block(ev.ToolName,
 			systemBlockMessage("出站白名单强制生效时，nc/ssh/dig 等非 HTTP 工具会绕过记录代理，已拒绝。"), "")
+	}
+	// ARTEX-EXT(policy): hard platform scope/cap enforcement for tool calls.
+	if g.actionGuard != nil {
+		if blocked, reason := g.actionGuard(ctx, ev.ToolName, ev.Input); blocked {
+			g.emitEvent(ctx, audit.TypeToolBlocked, audit.SeverityHigh, ev.ToolName, map[string]any{
+				"reason": truncate(reason, 300),
+			})
+			return g.block(ev.ToolName, systemBlockMessage(reason), "")
+		}
 	}
 	if res, decided := g.assessRisk(ctx, ev); decided {
 		if res.Decision == "block" {

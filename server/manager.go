@@ -19,6 +19,10 @@ import (
 	"github.com/Autumn-27/artex/agent"
 	pgdb "github.com/Autumn-27/artex/db"
 	"github.com/Autumn-27/artex/enrich"
+	// ARTEX-EXT(kernel): lifecycle/close hook.
+	extkernel "github.com/Autumn-27/artex/ext/kernel"
+	// ARTEX-EXT(policy): hard platform controls hook (egress proxy + tool guard).
+	extpolicy "github.com/Autumn-27/artex/ext/policy"
 	"github.com/Autumn-27/artex/guard"
 	"github.com/Autumn-27/artex/intercept"
 	"github.com/Autumn-27/artex/security/audit"
@@ -841,6 +845,12 @@ func (m *Manager) Traffic() *traffic.Traffic { return m.traffic }
 // So the global proxy takes effect in both modes: at the MITM's upstream when
 // capturing, in the agent's own bash env / WebFetch when not.
 func (m *Manager) ProxyAddr() string {
+	// ARTEX-EXT(policy): when the policy module is enabled and its proxy is
+	// listening, route agent/tool/sandbox egress through it (it chains to the
+	// recording proxy / global proxy as its upstream).
+	if u := extpolicy.EgressProxyURL(); u != "" {
+		return u
+	}
 	if m.traffic != nil && m.TrafficEnabled() {
 		return m.traffic.ProxyAddr()
 	}
@@ -898,6 +908,8 @@ func (m *Manager) SetGlobalProxy(raw string) error {
 func (m *Manager) Close() error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	// ARTEX-EXT(kernel): close extension kernel/modules before tearing down stores.
+	_ = extkernel.CloseCurrent()
 	if m.audit != nil {
 		m.audit.Close()
 	}
@@ -924,6 +936,10 @@ func (m *Manager) guardForTask() *guard.Guard {
 		pol := m.pg.GetRuntimePolicy()
 		g.WithEgressPolicy(pol.EgressMode == "enforce", strings.Contains(pol.EgressAllow, "*"))
 		g.WithEmergencyStopFunc(func() bool { return m.pg.GetRuntimePolicy().EmergencyStop })
+		// ARTEX-EXT(policy): hard scope/cap enforcement on tool calls when enabled.
+		if fn := extpolicy.ToolActionGuard(); fn != nil {
+			g.WithActionGuard(fn)
+		}
 	}
 	return g
 }

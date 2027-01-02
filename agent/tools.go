@@ -107,6 +107,10 @@ type ToolSet struct {
 	// the planner having to spot it folded into the graph overview. Wired for the main
 	// agent + cross-task orchestration; nil elsewhere → falls back to the bare notify.
 	notifyHint func(texts []string)
+	// completionGate, if set, blocks prove_goal/goal_met when the verified
+	// completion gate (ext graph verify, feature-flagged default off) rejects it.
+	// Wired by Planner.Plan; nil = no gate.
+	completionGate func(context.Context) error
 }
 
 // SetNotifyGoal wires the goal-add trigger callback (see ToolSet.notifyGoal). Set only
@@ -370,6 +374,13 @@ func (t *ToolSet) graphOverviewData() map[string]any {
 		var p map[string]any
 		_ = json.Unmarshal(h.Payload, &p)
 		hint := map[string]any{"id": h.ID, "state": h.State, "text": p["text"]}
+		// ARTEX-EXT(graph): expose operator hint provenance in planner/worker snapshots.
+		if h.Origin != "" {
+			hint["origin"] = h.Origin
+		}
+		if p["author"] != nil && p["author"] != "" {
+			hint["author"] = p["author"]
+		}
 		if findingTrafficBindingEnabled() && p["traffic_refs"] != nil {
 			hint["traffic_refs"] = p["traffic_refs"]
 		}
@@ -724,9 +735,14 @@ func (t *ToolSet) relatedTaskOverviews() []map[string]any {
 		for _, hint := range hints {
 			var payload map[string]any
 			_ = json.Unmarshal(hint.Payload, &payload)
-			hintSummary = append(hintSummary, inheritedMap(map[string]any{
+			hm := map[string]any{
 				"id": hint.ID, "state": hint.State, "text": budget.take(payload["text"], 400),
-			}, source.Task.TaskID))
+			}
+			// ARTEX-EXT(graph): keep operator hint provenance in inherited snapshots.
+			if hint.Origin != "" {
+				hm["origin"] = hint.Origin
+			}
+			hintSummary = append(hintSummary, inheritedMap(hm, source.Task.TaskID))
 		}
 		item["hints"] = hintSummary
 
@@ -1154,6 +1170,51 @@ func (t *ToolSet) addIntent() actool.CoreTool {
 		})
 }
 
+// cancelIntent is the planner/reasoner drop tool (ARTEX-EXT(graph)): it cancels
+// an open/running/paused intent with a mandatory reason, using the existing
+// soft-delete mechanics (state='deleted' + delete_reason) so the intent node,
+// its produced facts/findings and lineage stay intact for audit.
+func (t *ToolSet) cancelIntent() actool.CoreTool {
+	return t.writeExpTool("cancel_intent", "取消/丢弃一条本任务的意图（open/running/paused），必须填写原因。采用软删除：意图节点置为 deleted 并记录 delete_reason，保留全部产出/血缘用于审计，不会从图上物理删除。用于叫停方向错误、重复或无价值的意图；正在运行的意图会先被终止。",
+		obj(map[string]any{
+			"intent_id": idp("要取消的意图节点 id"),
+			"reason":    str("取消原因（必填，写入 delete_reason 供审计）"),
+		}, "intent_id", "reason"),
+		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
+			var a struct {
+				IntentID json.RawMessage `json:"intent_id"`
+				Reason   string          `json:"reason"`
+			}
+			if err := json.Unmarshal(in, &a); err != nil {
+				return actool.Errorf(err.Error()), nil
+			}
+			id := pid(a.IntentID)
+			if id <= 0 || strings.TrimSpace(a.Reason) == "" {
+				return actool.Errorf("intent_id 和 reason 必填"), nil
+			}
+			n, err := t.ts.GetNode(id)
+			if err != nil || n == nil || n.Kind != db.KindIntent {
+				return actool.Errorf("intent_id 必须是本任务的意图节点"), nil
+			}
+			switch n.State {
+			case "open", "running", "paused":
+			default:
+				return actool.Errorf(fmt.Sprintf("意图 #%d 状态为 %s，不能取消（仅 open/running/paused）", id, n.State)), nil
+			}
+			if n.State == "running" && t.killWork != nil {
+				_ = t.killWork(id) // best-effort stop; soft delete below preserves audit
+			}
+			summary, err := t.ts.SoftDeleteIntent(id, strings.TrimSpace(a.Reason))
+			if err != nil {
+				return actool.Errorf(err.Error()), nil
+			}
+			return jsonResult(map[string]any{
+				"intent_id": id, "state": db.StateIntentDeleted,
+				"delete_reason": strings.TrimSpace(a.Reason), "summary": summary,
+			})
+		})
+}
+
 func (t *ToolSet) listGoals() actool.CoreTool {
 	return t.readExpTool("list_goals", "列出本任务的目标节点及其状态（open/met），用于判断是否达成。",
 		obj(map[string]any{}),
@@ -1170,7 +1231,7 @@ func (t *ToolSet) proveGoal() actool.CoreTool {
 			"evidence_id": idp("证明它的发现/事实节点 id"),
 			"reason":      str("为什么这个证据满足该目标"),
 		}, "goal_id", "evidence_id"),
-		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
+		func(ctx context.Context, in json.RawMessage) (actool.Result, error) {
 			var a struct {
 				GoalID     json.RawMessage `json:"goal_id"`
 				EvidenceID json.RawMessage `json:"evidence_id"`
@@ -1188,6 +1249,12 @@ func (t *ToolSet) proveGoal() actool.CoreTool {
 			evidenceNode, err := t.ts.GetNodeWithSources(ev)
 			if err != nil || evidenceNode == nil || (evidenceNode.Kind != db.KindFact && evidenceNode.Kind != db.KindFinding) {
 				return actool.Errorf("evidence_id 必须是本任务或直接关联任务的事实/漏洞节点"), nil
+			}
+			// ARTEX-EXT(graph): verified completion gate (no-op when disabled).
+			if t.completionGate != nil {
+				if gerr := t.completionGate(ctx); gerr != nil {
+					return actool.Errorf(gerr.Error()), nil
+				}
 			}
 			_ = t.ts.Link(ev, db.RelProves, goal)
 			_ = t.ts.SetNodeState(goal, "met")
@@ -1214,9 +1281,15 @@ func (t *ToolSet) proveGoal() actool.CoreTool {
 func (t *ToolSet) goalMet() actool.CoreTool {
 	return writeTool("goal_met", "【立即结束整个任务】——仅当你确认任务的【全部目标都已真正达成、整体收官】时才调（注意是任务【整体】完成；仅仅达成了其中某一个目标/某一个 flag/某一个漏洞【不算】——那种情况用 prove_goal 标记该目标即可）。⚠️它不是用来“结束本轮规划”的：本轮没有新意图要派、或在等 worker 产出，都【直接结束本轮即可，不要调本工具】（0 个意图是完全正常的）。正常判定优先用 prove_goal 逐个证明目标；goal_met 只是绕过逐个证明、直接从全局收官的手段。",
 		obj(map[string]any{"reason": str("达成理由（必须是目标真正达成的证据，不能是“本轮无新方向”这类结束本轮的理由）")}, "reason"),
-		func(_ context.Context, in json.RawMessage) (actool.Result, error) {
+		func(ctx context.Context, in json.RawMessage) (actool.Result, error) {
 			var a struct{ Reason string }
 			_ = json.Unmarshal(in, &a)
+			// ARTEX-EXT(graph): verified completion gate (no-op when disabled).
+			if t.completionGate != nil {
+				if gerr := t.completionGate(ctx); gerr != nil {
+					return actool.Errorf(gerr.Error()), nil
+				}
+			}
 			t.GoalMet = true
 			t.Reason = a.Reason
 			return actool.Text("acknowledged: goal marked met"), nil
@@ -2045,7 +2118,7 @@ func (t *ToolSet) PlannerTools() []actool.CoreTool {
 		// cold-digest §6.1: restore folded cold nodes (digest body → members → detail).
 		t.expandDigest(),
 		t.getWorkerOutput(), t.getWorkerTrace(), t.searchAllWorkerTraces(), t.listGoals(), t.addIntent(), t.proveGoal(), t.goalMet(),
-		t.killWorkTool(), t.steerWorkTool(),
+		t.killWorkTool(), t.steerWorkTool(), t.cancelIntent(),
 		// report_finding：规划态势研判时若自身已确证漏洞，可直接登记（与 worker 同工具）。
 		t.addFinding(),
 		// list_companies：查看企业列表 + scope + 资产数（拿 company_id / 理解归属范围）。

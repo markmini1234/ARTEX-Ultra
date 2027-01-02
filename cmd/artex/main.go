@@ -18,6 +18,24 @@ import (
 
 	"github.com/Autumn-27/artex/agent"
 	"github.com/Autumn-27/artex/config"
+	// ARTEX-EXT(kernel): extension kernel + built-in M0-M8 modules.
+	extaudit "github.com/Autumn-27/artex/ext/audit"
+	extbrowser "github.com/Autumn-27/artex/ext/browser"
+	extcatalog "github.com/Autumn-27/artex/ext/catalog"
+	extcuration "github.com/Autumn-27/artex/ext/curation"
+	extevidence "github.com/Autumn-27/artex/ext/evidence"
+	extexecutor "github.com/Autumn-27/artex/ext/executor"
+	extgraph "github.com/Autumn-27/artex/ext/graph"
+	extintel "github.com/Autumn-27/artex/ext/intel"
+	// ARTEX-EXT(interop): OpenHack triage/import + pente context/export (M9).
+	extinterop "github.com/Autumn-27/artex/ext/interop"
+	extkernel "github.com/Autumn-27/artex/ext/kernel"
+	// ARTEX-EXT(policy): hard platform controls module (egress scope/rate/caps).
+	extpolicy "github.com/Autumn-27/artex/ext/policy"
+	// ARTEX-EXT(recon): heavy distributed reactive recon module.
+	extrecon "github.com/Autumn-27/artex/ext/recon"
+	extredact "github.com/Autumn-27/artex/ext/redact"
+	exttuning "github.com/Autumn-27/artex/ext/tuning"
 	"github.com/Autumn-27/artex/security/policy"
 	"github.com/Autumn-27/artex/selfupdate"
 	"github.com/Autumn-27/artex/server"
@@ -107,6 +125,43 @@ func run() int {
 		log.Fatalf("open stores: %v", err)
 	}
 	defer mgr.Close()
+
+	// ARTEX-EXT(kernel): bootstrap extension kernel (feature-flagged; default off).
+	if _, err := extkernel.Bootstrap(ctx, extkernel.Deps{
+		DB:        mgr.PG().DB,
+		Settings:  mgr.PG(),
+		DataDir:   *dataDir,
+		ProxyAddr: *proxy,
+		Version:   version,
+	}, extexecutor.NewModule(extexecutor.Options{}),
+		extgraph.NewModule(extgraph.Options{}),
+		extevidence.NewModule(),
+		extcuration.NewModule(),
+		extintel.NewModule(),
+		extredact.NewModule(),
+		exttuning.NewModule(),
+		// ARTEX-EXT(policy): hard platform controls module (egress scope/rate/caps).
+		extpolicy.NewModule(extpolicy.Options{}),
+		// ARTEX-EXT(recon): scheduler starts only when ext.recon.enabled is true.
+		extrecon.NewModule(extrecon.Options{}),
+		// ARTEX-EXT(catalog): curated MCP/tool/skill profiles (M7).
+		extcatalog.NewModule(extcatalog.Options{SkillDir: config.SkillDir()}),
+		// ARTEX-EXT(audit): DAG export, timeline, diff, replay (M8).
+		extaudit.NewModule(extaudit.Options{}),
+		// ARTEX-EXT(browser): register browser module; routes only mount when
+		// ext.kernel.enabled + ext.browser.enabled are true (default off).
+		extbrowser.NewModule(extbrowser.Options{
+			DataDir:       *dataDir,
+			Getenv:        os.Getenv,
+			ProxyAddrFunc: mgr.ProxyAddr,
+			CACertFunc:    mgr.ProxyCACert,
+		}),
+		// ARTEX-EXT(interop): OpenHack triage/import + pente context/export (M9).
+		extinterop.NewModule(extinterop.Options{})); err != nil {
+		log.Printf("[ext] kernel bootstrap failed: %v", err)
+	} else {
+		defer extkernel.CloseCurrent()
+	}
 
 	// Surviving this long means a freshly swapped-in build actually works, so drop
 	// the upgrade marker and stop counting attempts. Until it fires, every boot

@@ -12,6 +12,23 @@ import (
 type TaskClock struct {
 	DeadlineUnix int64 // absolute deadline (unix seconds); 0 = no task timeout
 	Final        bool  // coordinator-driven FINAL planner round (task ending now)
+	// ARTEX-EXT(graph): optional per-intent deadline (unix seconds, 0 = none).
+	// Workers clamp MaxDuration to the earlier of DeadlineUnix and this value.
+	IntentDeadlineUnix int64
+}
+
+// effectiveDeadline returns the earlier of the task and intent deadlines.
+func (tc TaskClock) effectiveDeadline() int64 {
+	switch {
+	case tc.DeadlineUnix <= 0:
+		return tc.IntentDeadlineUnix
+	case tc.IntentDeadlineUnix <= 0:
+		return tc.DeadlineUnix
+	case tc.IntentDeadlineUnix < tc.DeadlineUnix:
+		return tc.IntentDeadlineUnix
+	default:
+		return tc.DeadlineUnix
+	}
 }
 
 type taskClockKey struct{}
